@@ -8,29 +8,30 @@ on:
   workflow_dispatch:
 
 jobs:
-  debug:
-    name: Build Debug APK
+  build:
+    name: Build APKs
     runs-on: ubuntu-latest
     permissions:
       contents: read
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4.7.1
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3.2.2
+        uses: android-actions/setup-android@v4
+
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4.3.1
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Prepare Debug signing key
         run: |
@@ -40,45 +41,8 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4.6.2
-        with:
-          name: AeroDeen-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-
-  release:
-    name: Build Signed Release APK
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4.2.2
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4.7.1
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3.2.2
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4.3.1
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Validate release signing secrets
+      - name: Prepare release keystore
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -94,11 +58,6 @@ jobs:
             echo "::error::Release APK signing requires repository secrets: ${missing[*]}"
             exit 1
           fi
-
-      - name: Decode release keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
           key_store_path="$RUNNER_TEMP/aerodeen-release.jks"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_store_path"
           if [ ! -s "$key_store_path" ]; then
@@ -107,18 +66,32 @@ jobs:
           fi
           echo "KEYSTORE_FILE=$key_store_path" >> "$GITHUB_ENV"
 
-      - name: Build signed Release APK
+      - name: Build Debug APK only (pull request)
+        if: github.event_name == 'pull_request'
+        run: ./gradlew assembleDebug
+
+      - name: Build Debug and Release APKs
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleDebug assembleRelease
 
       - name: Verify Release APK signature
+        if: github.event_name != 'pull_request'
         run: $ANDROID_HOME/build-tools/34.0.0/apksigner verify app/build/outputs/apk/release/app-release.apk
 
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: AeroDeen-Debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
       - name: Upload Release APK
-        uses: actions/upload-artifact@v4.6.2
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v6
         with:
           name: AeroDeen-Release-APK
           path: app/build/outputs/apk/release/app-release.apk
