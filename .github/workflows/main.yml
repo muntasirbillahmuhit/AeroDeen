@@ -45,10 +45,10 @@ jobs:
 
       - name: Prepare release keystore (when secrets are available)
         env:
-          RELEASE_STORE_BASE64: ${{ secrets.RELEASE_STORE_BASE64 }}
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_STORE_BASE64: ${{ secrets.RELEASE_STORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD || secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$RELEASE_STORE_BASE64" ] && \
              [ -n "$RELEASE_STORE_PASSWORD" ] && \
@@ -57,21 +57,21 @@ jobs:
             key_store_path="$RUNNER_TEMP/aerodeen-release.jks"
             printf '%s' "$RELEASE_STORE_BASE64" | base64 --decode > "$key_store_path"
             if [ ! -s "$key_store_path" ]; then
-              echo "::error::RELEASE_STORE_BASE64 did not produce a valid keystore file"
+              echo "::error::Keystore base64 secret did not produce a valid keystore file"
               exit 1
             fi
             echo "RELEASE_STORE_FILE=$key_store_path" >> "$GITHUB_ENV"
             echo "RELEASE_SIGNED=true" >> "$GITHUB_ENV"
           else
-            echo "::notice::Release signing secrets not configured; building unsigned release APK."
+            echo "::notice::Release signing secrets not configured (checked RELEASE_STORE_BASE64/RELEASE_STORE_PASSWORD/RELEASE_KEY_ALIAS/RELEASE_KEY_PASSWORD and legacy KEYSTORE_BASE64/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD); building unsigned release APK."
             echo "RELEASE_SIGNED=false" >> "$GITHUB_ENV"
           fi
 
       - name: Build Debug and Release APKs
         env:
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD || secrets.KEY_PASSWORD }}
         run: ./gradlew assembleDebug assembleRelease
 
       - name: Verify Release APK signature (when signed)

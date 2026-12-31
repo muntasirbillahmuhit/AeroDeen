@@ -5,14 +5,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-fun findSigningValue(key: String): String? =
-    (project.findProperty(key) as? String)?.takeIf { it.isNotBlank() }
-        ?: System.getenv(key)?.takeIf { it.isNotBlank() }
+fun findSigningValue(vararg keys: String): String? =
+    keys.firstNotNullOfOrNull { key ->
+        (project.findProperty(key) as? String)?.takeIf { it.isNotBlank() }
+            ?: System.getenv(key)?.takeIf { it.isNotBlank() }
+    }
 
-val releaseStoreFilePath = findSigningValue("RELEASE_STORE_FILE")
-val releaseStorePassword = findSigningValue("RELEASE_STORE_PASSWORD")
-val releaseKeyAlias = findSigningValue("RELEASE_KEY_ALIAS")
-val releaseKeyPassword = findSigningValue("RELEASE_KEY_PASSWORD")
+val releaseStoreFilePath = findSigningValue("RELEASE_STORE_FILE", "KEYSTORE_FILE")
+val releaseStorePassword = findSigningValue("RELEASE_STORE_PASSWORD", "KEYSTORE_PASSWORD")
+val releaseKeyAlias = findSigningValue("RELEASE_KEY_ALIAS", "KEY_ALIAS")
+val releaseKeyPassword = findSigningValue("RELEASE_KEY_PASSWORD", "KEY_PASSWORD")
 val releaseStoreFile = releaseStoreFilePath?.let { file(it) }
 val releaseSigningConfigured =
     releaseStoreFile != null &&
