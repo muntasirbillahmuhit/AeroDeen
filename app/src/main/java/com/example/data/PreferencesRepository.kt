@@ -7,30 +7,8 @@ import java.util.TimeZone
 
 class PreferencesRepository(context: Context) {
     private val appContext = context.applicationContext ?: context
-    private val prefs: SharedPreferences = run {
-        val current = appContext.getSharedPreferences("sabrzen_prefs", Context.MODE_PRIVATE)
-        if (current.all.isEmpty()) {
-            val legacy = appContext.getSharedPreferences("ayahzen_prefs", Context.MODE_PRIVATE)
-            if (legacy.all.isNotEmpty()) {
-                val editor = current.edit()
-                legacy.all.forEach { (key, value) ->
-                    when (value) {
-                        is Boolean -> editor.putBoolean(key, value)
-                        is Float -> editor.putFloat(key, value)
-                        is Int -> editor.putInt(key, value)
-                        is Long -> editor.putLong(key, value)
-                        is String -> editor.putString(key, value)
-                        is Set<*> -> {
-                            @Suppress("UNCHECKED_CAST")
-                            editor.putStringSet(key, value as Set<String>)
-                        }
-                    }
-                }
-                editor.apply()
-            }
-        }
-        current
-    }
+    private val prefs: SharedPreferences =
+        appContext.getSharedPreferences("aerodeen_prefs", Context.MODE_PRIVATE)
 
     private inline fun <reified T : Enum<T>> readEnum(key: String, default: T): T {
         val raw = prefs.getString(key, null) ?: return default
@@ -42,7 +20,12 @@ class PreferencesRepository(context: Context) {
     fun loadSettings(): UserSettings {
         val themeMode = readEnum("theme_mode", ThemeMode.DARK)
         val highLatRule = readEnum("high_lat_rule", HighLatitudeRule.SEVENTH_OF_NIGHT)
-        val quranScript = readEnum("quran_script", QuranScriptStyle.UTHMANI)
+        val rawQuranScript = readEnum("quran_script", QuranScriptStyle.UTHMANI)
+        val quranScript = if (rawQuranScript == QuranScriptStyle.INDOPAK) {
+            QuranScriptStyle.UTHMANI
+        } else {
+            rawQuranScript
+        }
         val dateFormat = readEnum("date_format", DateFormatOption.DUAL)
 
         val locationSourceStr = prefs.getString("location_source", null)
@@ -131,9 +114,6 @@ class PreferencesRepository(context: Context) {
                 ?.filterTo(linkedSetOf()) { it in PRAYER_NAMES }
                 ?: PRAYER_NAMES.toSet(),
             adhanAlertStyle = prefs.getString("adhan_style", "Chime & Vibrate") ?: "Chime & Vibrate",
-            dailyQuranReminder = prefs.getBoolean("daily_quran_reminder", true),
-            dailyHadithReminder = prefs.getBoolean("daily_hadith_reminder", false),
-            islamicEventAlerts = prefs.getBoolean("islamic_event_alerts", true),
             reminderLeadMinutes = prefs.getInt("reminder_lead_mins", 0),
             appLanguage = prefs.getString("app_language", "English") ?: "English",
             arabicLabelsEnabled = prefs.getBoolean("arabic_labels", false),
@@ -173,9 +153,6 @@ class PreferencesRepository(context: Context) {
             .putBoolean("prayer_alerts", settings.prayerAlertsEnabled)
             .putStringSet("enabled_prayer_alerts", HashSet(settings.enabledPrayerAlerts.filter { it in PRAYER_NAMES }))
             .putString("adhan_style", settings.adhanAlertStyle)
-            .putBoolean("daily_quran_reminder", settings.dailyQuranReminder)
-            .putBoolean("daily_hadith_reminder", settings.dailyHadithReminder)
-            .putBoolean("islamic_event_alerts", settings.islamicEventAlerts)
             .putInt("reminder_lead_mins", settings.reminderLeadMinutes)
             .putString("app_language", settings.appLanguage)
             .putBoolean("arabic_labels", settings.arabicLabelsEnabled)
@@ -195,6 +172,17 @@ class PreferencesRepository(context: Context) {
         prefs.edit().clear().apply()
     }
 
+    fun saveAltitudeMeters(altitudeMeters: Double) {
+        prefs.edit()
+            .putLong("altitude_bits", java.lang.Double.doubleToRawLongBits(altitudeMeters))
+            .apply()
+    }
+
+    fun loadAltitudeMeters(): Double =
+        java.lang.Double.longBitsToDouble(
+            prefs.getLong("altitude_bits", java.lang.Double.doubleToRawLongBits(0.0))
+        )
+
     fun loadPrayerTrackerForToday(): Map<String, Boolean> {
         val todayKey = todayDateKey()
         val savedDay = prefs.getString("tracker_date", "")
@@ -209,9 +197,9 @@ class PreferencesRepository(context: Context) {
     fun savePrayerTracker(
         checked: Map<String, Boolean>,
         streak: Int,
-        streakDate: String? = null
+        streakDate: String? = null,
+        today: LocalDate = LocalDate.now(TimeZone.getDefault().toZoneId())
     ) {
-        val today = LocalDate.now(TimeZone.getDefault().toZoneId())
         val todayKey = today.toString()
         val todayCount = PRAYER_NAMES.count { checked[it] == true }
         val updatedHistory = loadPrayerHistoryMap(today).toMutableMap()
@@ -232,9 +220,9 @@ class PreferencesRepository(context: Context) {
     }
 
     fun loadPrayerHistorySummary(
-        todayChecked: Map<String, Boolean>? = null
+        todayChecked: Map<String, Boolean>? = null,
+        today: LocalDate = LocalDate.now(TimeZone.getDefault().toZoneId())
     ): PrayerHistorySummary {
-        val today = LocalDate.now(TimeZone.getDefault().toZoneId())
         val historyMap = loadPrayerHistoryMap(today).toMutableMap()
         if (todayChecked != null) {
             historyMap[today.toString()] = PRAYER_NAMES.count { todayChecked[it] == true }
@@ -326,9 +314,66 @@ class PreferencesRepository(context: Context) {
         )
     }
 
-    fun loadStreak(): Int = prefs.getInt("tracker_streak", 1)
+    fun loadStreak(today: LocalDate = LocalDate.now(TimeZone.getDefault().toZoneId())): Int {
+        val storedStreak = prefs.getInt("tracker_streak", 0)
+        val storedDate = loadStreakDate()
+        return computeEffectiveStreak(storedStreak, storedDate, today)
+    }
 
     fun loadStreakDate(): String = prefs.getString("tracker_streak_date", "") ?: ""
+
+    fun setPrayerChecked(
+        prayer: String,
+        value: Boolean,
+        today: LocalDate = LocalDate.now(TimeZone.getDefault().toZoneId())
+    ): PrayerTrackerUpdate {
+        val todayKey = today.toString()
+        val currentChecked = if (prefs.getString("tracker_date", "") == todayKey) {
+            PRAYER_NAMES.associateWith { prefs.getBoolean("tracker_$it", false) }
+        } else {
+            PRAYER_NAMES.associateWith { false }
+        }
+        val wasAllComplete = PRAYER_NAMES.all { currentChecked[it] == true }
+        val updatedChecked = currentChecked.toMutableMap().apply {
+            this[prayer] = value
+        }
+        val isNowAllComplete = PRAYER_NAMES.all { updatedChecked[it] == true }
+        val storedStreak = prefs.getInt("tracker_streak", 0)
+        val storedDate = loadStreakDate()
+        val streakState = if (isNowAllComplete && !wasAllComplete) {
+            computeStreakOnCompletion(storedStreak, storedDate, today)
+        } else {
+            StreakState(
+                streak = computeEffectiveStreak(storedStreak, storedDate, today),
+                streakDate = storedDate
+            )
+        }
+        savePrayerTracker(
+            checked = updatedChecked,
+            streak = streakState.streak,
+            streakDate = streakState.streakDate.takeIf { it.isNotBlank() },
+            today = today
+        )
+        return PrayerTrackerUpdate(
+            checked = updatedChecked,
+            streakDays = streakState.streak,
+            streakDate = streakState.streakDate,
+            historySummary = loadPrayerHistorySummary(todayChecked = updatedChecked, today = today)
+        )
+    }
+
+    fun togglePrayerChecked(
+        prayer: String,
+        today: LocalDate = LocalDate.now(TimeZone.getDefault().toZoneId())
+    ): PrayerTrackerUpdate {
+        val todayKey = today.toString()
+        val currentValue = if (prefs.getString("tracker_date", "") == todayKey) {
+            prefs.getBoolean("tracker_$prayer", false)
+        } else {
+            false
+        }
+        return setPrayerChecked(prayer, !currentValue, today)
+    }
 
     fun loadTasbeehCount(): Int = prefs.getInt("tasbeeh_count", 0)
     fun loadTasbeehTarget(): Int = prefs.getInt("tasbeeh_target", 33)
@@ -399,8 +444,44 @@ class PreferencesRepository(context: Context) {
     companion object {
         private val PRAYER_NAMES = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
         private const val HISTORY_WINDOW_DAYS = 30
+
+        fun computeEffectiveStreak(
+            storedStreak: Int,
+            lastCompleteDateKey: String,
+            today: LocalDate
+        ): Int {
+            if (storedStreak <= 0 || lastCompleteDateKey.isBlank()) return 0
+            val lastDate = runCatching { LocalDate.parse(lastCompleteDateKey) }.getOrNull() ?: return 0
+            return if (lastDate == today || lastDate == today.minusDays(1)) storedStreak else 0
+        }
+
+        fun computeStreakOnCompletion(
+            storedStreak: Int,
+            lastCompleteDateKey: String,
+            today: LocalDate
+        ): StreakState {
+            val todayKey = today.toString()
+            val lastDate = runCatching { LocalDate.parse(lastCompleteDateKey) }.getOrNull()
+            return when {
+                lastDate == today -> StreakState(storedStreak.coerceAtLeast(1), todayKey)
+                lastDate == today.minusDays(1) -> StreakState(storedStreak.coerceAtLeast(0) + 1, todayKey)
+                else -> StreakState(1, todayKey)
+            }
+        }
     }
 }
+
+data class StreakState(
+    val streak: Int,
+    val streakDate: String
+)
+
+data class PrayerTrackerUpdate(
+    val checked: Map<String, Boolean>,
+    val streakDays: Int,
+    val streakDate: String,
+    val historySummary: PrayerHistorySummary
+)
 
 data class PlaybackBookmark(
     val surahNumber: Int,

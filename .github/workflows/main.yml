@@ -67,6 +67,9 @@ jobs:
             echo "RELEASE_SIGNED=false" >> "$GITHUB_ENV"
           fi
 
+      - name: Run unit tests and lint
+        run: ./gradlew testDebugUnitTest lintDebug
+
       - name: Build Debug and Release APKs
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}

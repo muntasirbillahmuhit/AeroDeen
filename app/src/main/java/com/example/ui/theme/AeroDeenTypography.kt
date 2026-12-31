@@ -40,7 +40,7 @@ val DotMatrixFontFamily = FontFamily(
     Font(R.font.dotgothic16, FontWeight.Bold)
 )
 
-object SabrZenTypography {
+object AeroDeenTypography {
     fun arabicAyahStyle(
         fontSizeSp: Int,
         scriptStyle: QuranScriptStyle = QuranScriptStyle.UTHMANI

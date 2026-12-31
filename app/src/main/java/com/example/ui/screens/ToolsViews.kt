@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,21 +36,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AsmaName
-import com.example.data.SabrZenUiState
+import com.example.data.AeroDeenUiState
 import com.example.data.IslamicData
 import com.example.data.PrayerCalculator
 import com.example.data.PrayerDayEntry
 import com.example.data.PrayerHistorySummary
 import com.example.ui.designsystem.*
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
 import java.util.Locale
 
 private val TASBEEH_TARGETS = listOf(33, 99, 100, 1000)
 
 @Composable
 fun HadithCollectionView() {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var search by remember { mutableStateOf("") }
     var selectedCollection by remember { mutableStateOf("All") }
     var expandedId by remember { mutableStateOf<String?>(null) }
@@ -75,11 +77,11 @@ fun HadithCollectionView() {
             .testTag("tool_hadith_view"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SabrZenTextField(
+        AeroDeenTextField(
             value = search,
             onValueChange = { search = it },
             placeholder = "Search Hadith by keyword or narrator...",
-            leadingIcon = SabrZenIcons.Search
+            leadingIcon = AeroDeenIcons.Search
         )
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,7 +100,7 @@ fun HadithCollectionView() {
         ) {
             items(filtered, key = { it.id }) { hadith ->
                 val isExpanded = expandedId == hadith.id
-                SabrZenCard(
+                AeroDeenCard(
                     onClick = { expandedId = if (isExpanded) null else hadith.id }
                 ) {
                     Row(
@@ -163,7 +165,7 @@ fun HadithCollectionView() {
 
 @Composable
 fun DailyDuasView() {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var search by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
 
@@ -188,11 +190,11 @@ fun DailyDuasView() {
             .testTag("tool_duas_view"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SabrZenTextField(
+        AeroDeenTextField(
             value = search,
             onValueChange = { search = it },
             placeholder = "Search Duas...",
-            leadingIcon = SabrZenIcons.Search
+            leadingIcon = AeroDeenIcons.Search
         )
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,7 +212,7 @@ fun DailyDuasView() {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(filtered, key = { it.id }) { dua ->
-                SabrZenCard {
+                AeroDeenCard {
                     DotMatrixBadge(text = dua.category)
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
@@ -262,7 +264,7 @@ fun DailyDuasView() {
 
 @Composable
 fun AsmaUlHusnaView() {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var search by remember { mutableStateOf("") }
     var inspectedName by remember { mutableStateOf<AsmaName?>(null) }
 
@@ -283,11 +285,11 @@ fun AsmaUlHusnaView() {
             .testTag("tool_names_view"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SabrZenTextField(
+        AeroDeenTextField(
             value = search,
             onValueChange = { search = it },
             placeholder = "Search 99 Names by number or meaning...",
-            leadingIcon = SabrZenIcons.Search
+            leadingIcon = AeroDeenIcons.Search
         )
 
         LazyColumn(
@@ -295,7 +297,7 @@ fun AsmaUlHusnaView() {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(filtered, key = { it.number }) { item ->
-                SabrZenCard(
+                AeroDeenCard(
                     onClick = { inspectedName = item },
                     cornerRadius = 16.dp,
                     contentPadding = PaddingValues(14.dp)
@@ -320,7 +322,7 @@ fun AsmaUlHusnaView() {
                             ) {
                                 Text(
                                     text = item.number.toString().padStart(2, '0'),
-                                    style = SabrZenTypography.monoTabular.copy(fontWeight = FontWeight.Bold)
+                                    style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
                             Column {
@@ -347,7 +349,7 @@ fun AsmaUlHusnaView() {
     }
 
     inspectedName?.let { name ->
-        SabrZenDialog(
+        AeroDeenDialog(
             title = name.transliteration,
             subtitle = "NAME ${name.number.toString().padStart(2, '0')} OF 99",
             onDismissRequest = { inspectedName = null }
@@ -378,13 +380,13 @@ fun AsmaUlHusnaView() {
 
 @Composable
 fun DigitalTasbeehView(
-    uiState: SabrZenUiState,
+    uiState: AeroDeenUiState,
     onIncrement: () -> Unit,
     onReset: () -> Unit,
     onSelectTarget: (Int) -> Unit,
     onSelectPhrase: (Int) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val haptic = LocalHapticFeedback.current
     var showResetConfirm by remember { mutableStateOf(false) }
 
@@ -419,7 +421,7 @@ fun DigitalTasbeehView(
             }
         }
 
-        SabrZenCard {
+        AeroDeenCard {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -478,13 +480,13 @@ fun DigitalTasbeehView(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = "${uiState.tasbeehCount}",
-                    style = SabrZenTypography.dotClockLarge,
+                    style = AeroDeenTypography.dotClockLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.testTag("tasbeeh_count_text")
                 )
                 Text(
                     text = "TARGET // ${uiState.tasbeehTarget}",
-                    style = SabrZenTypography.dotLabel,
+                    style = AeroDeenTypography.dotLabel,
                     color = tokens.textMuted
                 )
             }
@@ -515,7 +517,7 @@ fun DigitalTasbeehView(
                 ) {
                     Text(
                         text = "$targetVal",
-                        style = SabrZenTypography.monoTabular,
+                        style = AeroDeenTypography.monoTabular,
                         color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -526,21 +528,21 @@ fun DigitalTasbeehView(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SabrZenButton(
+            AeroDeenButton(
                 text = "Reset",
                 onClick = { showResetConfirm = true },
-                style = SabrZenButtonStyle.OUTLINED,
-                leadingIcon = SabrZenIcons.Refresh,
+                style = AeroDeenButtonStyle.OUTLINED,
+                leadingIcon = AeroDeenIcons.Refresh,
                 modifier = Modifier.weight(1f),
                 testTag = "tasbeeh_reset_button"
             )
-            SabrZenButton(
+            AeroDeenButton(
                 text = "Count (+1)",
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onIncrement()
                 },
-                style = SabrZenButtonStyle.ACCENT_RED,
+                style = AeroDeenButtonStyle.ACCENT_RED,
                 modifier = Modifier.weight(1.6f),
                 testTag = "tasbeeh_increment_button"
             )
@@ -554,7 +556,7 @@ fun DigitalTasbeehView(
     }
 
     if (showResetConfirm) {
-        SabrZenDialog(
+        AeroDeenDialog(
             title = "Reset Counter?",
             subtitle = "TASBEEH SESSION",
             onDismissRequest = { showResetConfirm = false },
@@ -575,10 +577,10 @@ fun DigitalTasbeehView(
 
 @Composable
 fun PrayerTrackerView(
-    uiState: SabrZenUiState,
+    uiState: AeroDeenUiState,
     onTogglePrayer: (String) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val prayers = listOf(
         "Fajr" to uiState.prayerTimes.fajr,
         "Dhuhr" to uiState.prayerTimes.dhuhr,
@@ -595,7 +597,7 @@ fun PrayerTrackerView(
             .testTag("tool_tracker_view"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SabrZenCard(highlighted = true) {
+        AeroDeenCard(highlighted = true) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -604,13 +606,13 @@ fun PrayerTrackerView(
                 Column {
                     Text(
                         text = "DAILY COMPLETION",
-                        style = SabrZenTypography.dotLabel,
+                        style = AeroDeenTypography.dotLabel,
                         color = tokens.textMuted
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "${uiState.completedPrayersCount} / 5 PRAYED",
-                        style = SabrZenTypography.dotDisplayMedium.copy(fontSize = 28.sp)
+                        style = AeroDeenTypography.dotDisplayMedium.copy(fontSize = 28.sp)
                     )
                 }
                 DotMatrixBadge(
@@ -627,7 +629,7 @@ fun PrayerTrackerView(
             val isNext = uiState.nextPrayer.name.equals(name, ignoreCase = true)
             val passed = PrayerCalculator.hasPrayerPassed(time, uiState.prayerTimes.timezone)
 
-            SabrZenCard(
+            AeroDeenCard(
                 onClick = { onTogglePrayer(name) },
                 accentBorder = checked,
                 cornerRadius = 16.dp,
@@ -660,7 +662,7 @@ fun PrayerTrackerView(
                         ) {
                             if (checked) {
                                 Icon(
-                                    imageVector = SabrZenIcons.Check,
+                                    imageVector = AeroDeenIcons.Check,
                                     contentDescription = "$name completed",
                                     tint = MaterialTheme.colorScheme.onSecondary,
                                     modifier = Modifier.size(16.dp)
@@ -688,7 +690,7 @@ fun PrayerTrackerView(
 
                     Text(
                         text = time,
-                        style = SabrZenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
+                        style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onBackground
                     )
                 }
@@ -705,7 +707,7 @@ fun PrayerTrackerView(
 private fun PrayerThirtyDayCalendarCard(
     history: PrayerHistorySummary
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var selectedDateKey by remember(history.days) {
         mutableStateOf(history.days.lastOrNull()?.dateKey)
     }
@@ -714,7 +716,7 @@ private fun PrayerThirtyDayCalendarCard(
     }
     val rows = remember(history.days) { history.days.chunked(6) }
 
-    SabrZenCard(
+    AeroDeenCard(
         cornerRadius = 18.dp,
         contentPadding = PaddingValues(16.dp),
         modifier = Modifier.testTag("tracker_30_day_calendar")
@@ -726,12 +728,12 @@ private fun PrayerThirtyDayCalendarCard(
         ) {
             Text(
                 text = "30-DAY STREAK // STATS",
-                style = SabrZenTypography.dotLabel,
+                style = AeroDeenTypography.dotLabel,
                 color = tokens.textMuted
             )
             Text(
                 text = "${history.completionRatePercent}%",
-                style = SabrZenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
+                style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
                 color = if (history.completionRatePercent >= 80) tokens.signalRed else MaterialTheme.colorScheme.onBackground
             )
         }
@@ -811,7 +813,7 @@ private fun PrayerThirtyDayCalendarCard(
                             ) {
                                 Text(
                                     text = day.dayOfMonth.toString(),
-                                    style = SabrZenTypography.monoTabular.copy(
+                                    style = AeroDeenTypography.monoTabular.copy(
                                         fontSize = 11.sp,
                                         fontWeight = if (day.isToday || day.completedCount == 5) FontWeight.Bold else FontWeight.Medium
                                     ),
@@ -819,7 +821,7 @@ private fun PrayerThirtyDayCalendarCard(
                                 )
                                 Text(
                                     text = "${day.completedCount}/5",
-                                    style = SabrZenTypography.monoTabular.copy(fontSize = 8.sp),
+                                    style = AeroDeenTypography.monoTabular.copy(fontSize = 8.sp),
                                     color = labelColor.copy(alpha = if (day.completedCount == 0) 0.55f else 0.9f)
                                 )
                             }
@@ -851,7 +853,7 @@ private fun PrayerThirtyDayCalendarCard(
             ) {
                 Text(
                     text = "0",
-                    style = SabrZenTypography.monoTabular.copy(fontSize = 9.sp),
+                    style = AeroDeenTypography.monoTabular.copy(fontSize = 9.sp),
                     color = tokens.textMuted
                 )
                 Box(
@@ -881,7 +883,7 @@ private fun PrayerThirtyDayCalendarCard(
                 )
                 Text(
                     text = "5",
-                    style = SabrZenTypography.monoTabular.copy(fontSize = 9.sp),
+                    style = AeroDeenTypography.monoTabular.copy(fontSize = 9.sp),
                     color = tokens.textMuted
                 )
             }
@@ -896,7 +898,7 @@ private fun TrackerStatCell(
     accent: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
@@ -908,7 +910,7 @@ private fun TrackerStatCell(
     ) {
         Text(
             text = value,
-            style = SabrZenTypography.monoTabular.copy(
+            style = AeroDeenTypography.monoTabular.copy(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             ),
@@ -925,22 +927,28 @@ private fun TrackerStatCell(
 
 @Composable
 fun ZakatCalculatorView() {
-    val tokens = SabrZenThemeTokens.colors
-    var cashInput by remember { mutableStateOf("10000") }
-    var goldSilverInput by remember { mutableStateOf("0") }
-    var investmentsInput by remember { mutableStateOf("0") }
-    var liabilitiesInput by remember { mutableStateOf("0") }
-    var nisabThreshold by remember { mutableStateOf("5500") }
+    val tokens = AeroDeenThemeTokens.colors
+    val currencyOptions = remember { listOf("$", "€", "£", "৳", "₹", "SAR", "AED") }
+    var currencySymbol by remember { mutableStateOf("$") }
+    var cashInput by remember { mutableStateOf("") }
+    var goldSilverInput by remember { mutableStateOf("") }
+    var investmentsInput by remember { mutableStateOf("") }
+    var liabilitiesInput by remember { mutableStateOf("") }
+    var nisabThreshold by remember { mutableStateOf("") }
 
     val cash = cashInput.toDoubleOrNull() ?: 0.0
     val gold = goldSilverInput.toDoubleOrNull() ?: 0.0
     val invest = investmentsInput.toDoubleOrNull() ?: 0.0
     val debt = liabilitiesInput.toDoubleOrNull() ?: 0.0
-    val nisab = nisabThreshold.toDoubleOrNull() ?: 5500.0
+    val nisab = nisabThreshold.toDoubleOrNull()?.takeIf { it > 0.0 }
 
     val netWealth = (cash + gold + invest - debt).coerceAtLeast(0.0)
-    val eligible = netWealth >= nisab && netWealth > 0.0
+    val eligible = nisab != null && netWealth >= nisab && netWealth > 0.0
     val zakatDue = if (eligible) netWealth * 0.025 else 0.0
+    val formatMoney: (Double) -> String = { amount ->
+        val formatted = String.format(Locale.US, "%,.2f", amount)
+        if (currencySymbol.length > 1) "$currencySymbol $formatted" else "$currencySymbol$formatted"
+    }
 
     Column(
         modifier = Modifier
@@ -950,7 +958,7 @@ fun ZakatCalculatorView() {
             .testTag("tool_zakat_view"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SabrZenCard(
+        AeroDeenCard(
             highlighted = eligible,
             accentBorder = eligible
         ) {
@@ -961,74 +969,132 @@ fun ZakatCalculatorView() {
             ) {
                 Text(
                     text = "ESTIMATED ZAKAT DUE (2.5%)",
-                    style = SabrZenTypography.dotLabel,
+                    style = AeroDeenTypography.dotLabel,
                     color = tokens.textMuted
                 )
                 DotMatrixBadge(
-                    text = if (eligible) "ABOVE NISAB" else "BELOW NISAB",
+                    text = when {
+                        nisab == null -> "ENTER NISAB"
+                        eligible -> "ABOVE NISAB"
+                        else -> "BELOW NISAB"
+                    },
                     accentRed = eligible
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = String.format(Locale.US, "$%,.2f", zakatDue),
-                style = SabrZenTypography.dotClockLarge.copy(fontSize = 42.sp),
+                text = formatMoney(zakatDue),
+                style = AeroDeenTypography.dotClockLarge.copy(fontSize = 42.sp),
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "NET ZAKATABLE WEALTH: ${String.format(Locale.US, "$%,.2f", netWealth)}",
-                style = SabrZenTypography.monoTabular,
+                text = "NET ZAKATABLE WEALTH: ${formatMoney(netWealth)}",
+                style = AeroDeenTypography.monoTabular,
                 color = tokens.textMuted
             )
         }
 
-        SabrZenCard {
+        AeroDeenCard {
+            Text(
+                text = "CURRENCY",
+                style = AeroDeenTypography.dotLabel,
+                color = tokens.textMuted
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(currencyOptions) { symbol ->
+                    val selected = currencySymbol == symbol
+                    Surface(
+                        onClick = { currencySymbol = symbol },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (selected) tokens.signalRed else MaterialTheme.colorScheme.background,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) tokens.signalRed else tokens.borderSubtle
+                        ),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .widthIn(min = 48.dp)
+                            .testTag("zakat_currency_chip_$symbol")
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = symbol,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onSecondary
+                                } else {
+                                    MaterialTheme.colorScheme.onBackground
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            AeroDeenTextField(
+                value = currencySymbol,
+                onValueChange = { if (it.length <= 5) currencySymbol = it },
+                placeholder = "$",
+                label = "Custom Currency Symbol / Code",
+                testTag = "zakat_currency_input"
+            )
+        }
+
+        AeroDeenCard {
             Text(
                 text = "ASSET & LIABILITY INPUTS",
-                style = SabrZenTypography.dotLabel,
+                style = AeroDeenTypography.dotLabel,
                 color = tokens.textMuted
             )
             Spacer(modifier = Modifier.height(12.dp))
-            SabrZenTextField(
+            AeroDeenTextField(
                 value = cashInput,
                 onValueChange = { cashInput = it },
                 placeholder = "0.00",
-                label = "Cash & Bank Balances ($)",
+                label = "Cash & Bank Balances ($currencySymbol)",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 testTag = "zakat_cash_input"
             )
             Spacer(modifier = Modifier.height(10.dp))
-            SabrZenTextField(
+            AeroDeenTextField(
                 value = goldSilverInput,
                 onValueChange = { goldSilverInput = it },
                 placeholder = "0.00",
-                label = "Gold & Silver Value ($)",
+                label = "Gold & Silver Value ($currencySymbol)",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             Spacer(modifier = Modifier.height(10.dp))
-            SabrZenTextField(
+            AeroDeenTextField(
                 value = investmentsInput,
                 onValueChange = { investmentsInput = it },
                 placeholder = "0.00",
-                label = "Investments & Business Inventory ($)",
+                label = "Investments & Business Inventory ($currencySymbol)",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             Spacer(modifier = Modifier.height(10.dp))
-            SabrZenTextField(
+            AeroDeenTextField(
                 value = liabilitiesInput,
                 onValueChange = { liabilitiesInput = it },
                 placeholder = "0.00",
-                label = "Immediate Debts / Liabilities ($)",
+                label = "Immediate Debts / Liabilities ($currencySymbol)",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
             )
             Spacer(modifier = Modifier.height(10.dp))
-            SabrZenTextField(
+            AeroDeenTextField(
                 value = nisabThreshold,
                 onValueChange = { nisabThreshold = it },
-                placeholder = "5500",
-                label = "Nisab Threshold ($)",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                placeholder = "Enter current Nisab value",
+                label = "Current Nisab Threshold ($currencySymbol)",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                testTag = "zakat_nisab_input"
             )
         }
     }

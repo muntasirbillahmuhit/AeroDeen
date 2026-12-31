@@ -19,9 +19,9 @@ import androidx.compose.ui.test.performScrollToKey
 import android.media.AudioManager
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
-import com.example.data.SabrZenViewModel
+import com.example.data.AeroDeenViewModel
 import com.example.data.LocationHelper
-import com.example.ui.theme.SabrZenTheme
+import com.example.ui.theme.AeroDeenTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class SabrZenRobolectricTest {
+class AeroDeenRobolectricTest {
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -47,12 +47,12 @@ class SabrZenRobolectricTest {
     @Test
     fun `onboarding to home navigation and core tools work end to end`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val viewModel = SabrZenViewModel(app)
+        val viewModel = AeroDeenViewModel(app)
 
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
-            SabrZenTheme(themeMode = state.settings.themeMode) {
-                SabrZenAppRoot(
+            AeroDeenTheme(themeMode = state.settings.themeMode) {
+                AeroDeenAppRoot(
                     viewModel = viewModel,
                     uiState = state,
                     skipSplashForTest = true
@@ -215,9 +215,9 @@ class SabrZenRobolectricTest {
 
             val app = ApplicationProvider.getApplicationContext<Application>()
             // Ensure fresh preferences have no hardcoded Mecca defaults
-            app.getSharedPreferences("sabrzen_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+            app.getSharedPreferences("aerodeen_prefs", Context.MODE_PRIVATE).edit().clear().commit()
 
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
 
             // Fixed instant: 2026-12-15 08:30:45 UTC -> 14:30:45 (02:30:45 PM) in Dhaka (UTC+6), 11:30:45 AM in Mecca (UTC+3)
             val fixedInstant = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
@@ -245,9 +245,9 @@ class SabrZenRobolectricTest {
 
             assertEquals("02:30", expectedDhakaTime)
             assertEquals("11:30", expectedRiyadhTime)
-            assertEquals(expectedDhakaTime, initialState.currentTimeText)
-            assertEquals("45", initialState.currentSecondsText)
-            assertEquals("PM", initialState.currentPeriodText)
+            assertEquals(expectedDhakaTime, viewModel.clockState.value.currentTimeText)
+            assertEquals("45", viewModel.clockState.value.currentSecondsText)
+            assertEquals("PM", viewModel.clockState.value.currentPeriodText)
 
             // Now set Dhaka geographic coordinates and verify prayer times reflect Dhaka, Bangladesh
             viewModel.updateSettings(
@@ -263,7 +263,7 @@ class SabrZenRobolectricTest {
             val dhakaState = viewModel.uiState.value
             assertEquals("Dhaka, Bangladesh", dhakaState.prayerTimes.location)
             assertEquals("Asia/Dhaka", dhakaState.prayerTimes.timezone)
-            assertEquals(expectedDhakaTime, dhakaState.currentTimeText)
+            assertEquals(expectedDhakaTime, viewModel.clockState.value.currentTimeText)
 
             // Changing device timezone from America/New_York to Asia/Dhaka automatically refreshes time on foreground
             java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"))
@@ -303,14 +303,14 @@ class SabrZenRobolectricTest {
         org.junit.Assert.assertTrue(nas.ayahs.last().bengaliTranslation.isNotBlank())
 
         // Verify ViewModel + UI recitation flow (Mini Player -> Full Player -> Repeat -> Reciter)
-        val viewModel = SabrZenViewModel(app)
+        val viewModel = AeroDeenViewModel(app)
         viewModel.completeOnboarding()
 
         val openPlayerSignal = androidx.compose.runtime.mutableIntStateOf(0)
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
-            SabrZenTheme(themeMode = state.settings.themeMode) {
-                SabrZenAppRoot(
+            AeroDeenTheme(themeMode = state.settings.themeMode) {
+                AeroDeenAppRoot(
                     viewModel = viewModel,
                     uiState = state,
                     skipSplashForTest = true,
@@ -415,7 +415,7 @@ class SabrZenRobolectricTest {
     fun `reader tafsir stays separate while surah player displays one translation configured in settings`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val prefsRepo = com.example.data.PreferencesRepository(app)
-        val viewModel = SabrZenViewModel(app)
+        val viewModel = AeroDeenViewModel(app)
 
         // 1. Verify TafsirCatalog contains all requested authentic sources
         val sourceIds = com.example.data.TafsirCatalog.sources.map { it.id }
@@ -427,8 +427,8 @@ class SabrZenRobolectricTest {
 
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
-            SabrZenTheme(themeMode = state.settings.themeMode) {
-                SabrZenAppRoot(
+            AeroDeenTheme(themeMode = state.settings.themeMode) {
+                AeroDeenAppRoot(
                     viewModel = viewModel,
                     uiState = state,
                     skipSplashForTest = true
@@ -645,13 +645,13 @@ class SabrZenRobolectricTest {
     fun `single global surah audio player supports sequential ayah navigation repeat wrap and auto-next toggle`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val prefsRepo = com.example.data.PreferencesRepository(app)
-        val viewModel = SabrZenViewModel(app)
+        val viewModel = AeroDeenViewModel(app)
         viewModel.completeOnboarding()
 
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
-            SabrZenTheme(themeMode = state.settings.themeMode) {
-                SabrZenAppRoot(
+            AeroDeenTheme(themeMode = state.settings.themeMode) {
+                AeroDeenAppRoot(
                     viewModel = viewModel,
                     uiState = state,
                     skipSplashForTest = true
@@ -752,17 +752,17 @@ class SabrZenRobolectricTest {
     @Test
     fun `location ui is hidden while schedule deep-links to prayer calculation and backend coordinates persist`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        app.getSharedPreferences("sabrzen_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        app.getSharedPreferences("aerodeen_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         val originalTz = java.util.TimeZone.getDefault()
         try {
             java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
             viewModel.completeOnboarding()
 
             composeRule.setContent {
                 val state by viewModel.uiState.collectAsState()
-                SabrZenTheme(themeMode = state.settings.themeMode) {
-                    SabrZenAppRoot(
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
                         viewModel = viewModel,
                         uiState = state,
                         skipSplashForTest = true
@@ -1002,7 +1002,7 @@ class SabrZenRobolectricTest {
                 )
             )
 
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
             assertEquals("05:17 AM", viewModel.uiState.value.prayerTimes.fajr)
             assertEquals("05:19 PM", viewModel.uiState.value.prayerTimes.maghrib)
             assertEquals(com.example.data.PrayerTimeSource.API_CACHED, viewModel.uiState.value.prayerTimes.source)
@@ -1015,8 +1015,8 @@ class SabrZenRobolectricTest {
 
             composeRule.setContent {
                 val uiState by viewModel.uiState.collectAsState()
-                SabrZenTheme {
-                    SabrZenAppRoot(viewModel = viewModel, uiState = uiState, skipSplashForTest = true)
+                AeroDeenTheme {
+                    AeroDeenAppRoot(viewModel = viewModel, uiState = uiState, skipSplashForTest = true)
                 }
             }
             composeRule.waitForIdle()
@@ -1070,8 +1070,8 @@ class SabrZenRobolectricTest {
             // Verify improved Arabic default font size & Amiri RTL helper clamping
             assertEquals(26, com.example.data.UserSettings().fontSize)
             assertEquals(26, prefsRepo.loadSettings().fontSize)
-            val clampedLow = com.example.ui.theme.SabrZenTypography.arabicAyahStyle(10, com.example.data.QuranScriptStyle.UTHMANI)
-            val clampedHigh = com.example.ui.theme.SabrZenTypography.arabicAyahStyle(60, com.example.data.QuranScriptStyle.INDOPAK)
+            val clampedLow = com.example.ui.theme.AeroDeenTypography.arabicAyahStyle(10, com.example.data.QuranScriptStyle.UTHMANI)
+            val clampedHigh = com.example.ui.theme.AeroDeenTypography.arabicAyahStyle(60, com.example.data.QuranScriptStyle.INDOPAK)
             assertEquals(18f, clampedLow.fontSize.value, 0.01f)
             assertEquals(40f, clampedHigh.fontSize.value, 0.01f)
             assertEquals(com.example.ui.theme.AmiriFontFamily, clampedLow.fontFamily)
@@ -1085,11 +1085,11 @@ class SabrZenRobolectricTest {
             )
             prefsRepo.saveBookmarks(setOf("1:2", "2:255"))
 
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
             composeRule.setContent {
                 val state by viewModel.uiState.collectAsState()
-                SabrZenTheme(themeMode = state.settings.themeMode) {
-                    SabrZenAppRoot(
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
                         viewModel = viewModel,
                         uiState = state,
                         skipSplashForTest = true
@@ -1151,11 +1151,11 @@ class SabrZenRobolectricTest {
             assertEquals(1, summary.currentStreak)
 
             prefsRepo.saveSettings(com.example.data.UserSettings(onboardingCompleted = true))
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
             composeRule.setContent {
                 val state by viewModel.uiState.collectAsState()
-                SabrZenTheme(themeMode = state.settings.themeMode) {
-                    SabrZenAppRoot(
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
                         viewModel = viewModel,
                         uiState = state,
                         skipSplashForTest = true
@@ -1230,11 +1230,11 @@ class SabrZenRobolectricTest {
             org.junit.Assert.assertTrue("Hanafi Asr must be later than Shafi'i Asr", asrHanafiSec > asrShafiSec)
 
             // Verify UI shows minimal Enable Location cue when coordinates are missing, then hides it once GPS resolves
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
             composeRule.setContent {
                 val state by viewModel.uiState.collectAsState()
-                SabrZenTheme(themeMode = state.settings.themeMode) {
-                    SabrZenAppRoot(
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
                         viewModel = viewModel,
                         uiState = state,
                         skipSplashForTest = true
@@ -1361,11 +1361,11 @@ class SabrZenRobolectricTest {
             assertEquals(com.example.alerts.AdhanAlertStyle.GENTLE_BELL.label, loaded.adhanAlertStyle)
             assertEquals(15, loaded.reminderLeadMinutes)
 
-            val viewModel = SabrZenViewModel(app)
+            val viewModel = AeroDeenViewModel(app)
             composeRule.setContent {
                 val state by viewModel.uiState.collectAsState()
-                SabrZenTheme(themeMode = state.settings.themeMode) {
-                    SabrZenAppRoot(
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
                         viewModel = viewModel,
                         uiState = state,
                         skipSplashForTest = true

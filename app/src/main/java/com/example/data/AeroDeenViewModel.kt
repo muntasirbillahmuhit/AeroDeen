@@ -35,11 +35,16 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-data class SabrZenUiState(
-    val settings: UserSettings = UserSettings(),
+data class ClockTickState(
     val currentTimeText: String = "00:00",
     val currentSecondsText: String = "00",
     val currentPeriodText: String = "AM",
+    val nextPrayerCountdown: String = "00:00:00",
+    val nextPrayerProgressFraction: Float = 0.5f
+)
+
+data class AeroDeenUiState(
+    val settings: UserSettings = UserSettings(),
     val gregorianDateText: String = "",
     val hijriDate: HijriDateInfo = PrayerCalculator.gregorianToHijri(),
     val prayerTimes: PrayerTimeData = PrayerCalculator.getPrayerTimes(UserSettings()),
@@ -54,7 +59,7 @@ data class SabrZenUiState(
         "Maghrib" to false,
         "Isha" to false
     ),
-    val streakDays: Int = 1,
+    val streakDays: Int = 0,
     val tasbeehCount: Int = 0,
     val tasbeehTarget: Int = 33,
     val tasbeehPhraseIndex: Int = 0,
@@ -72,7 +77,7 @@ data class SabrZenUiState(
     val prayerProgressFraction: Float get() = completedPrayersCount / 5f
 }
 
-class SabrZenViewModel(application: Application) : AndroidViewModel(application) {
+class AeroDeenViewModel(application: Application) : AndroidViewModel(application) {
     private data class PrayerDayCacheKey(
         val dateKey: String,
         val settings: UserSettings,
@@ -89,8 +94,10 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
     private var cachedTodayEntry: Pair<PrayerDayCacheKey, Pair<PrayerTimeData, HijriDateInfo>>? = null
     private var cachedTomorrowEntry: Pair<PrayerDayCacheKey, String>? = null
     private var lastStreakDate: String = repo.loadStreakDate()
+    private val _clockState = MutableStateFlow(createInitialClockState())
+    val clockState: StateFlow<ClockTickState> = _clockState.asStateFlow()
     private val _uiState = MutableStateFlow(createInitialState())
-    val uiState: StateFlow<SabrZenUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<AeroDeenUiState> = _uiState.asStateFlow()
 
     private val _scheduleDayState = MutableStateFlow(
         PrayerScheduleDayState(
@@ -162,6 +169,7 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
     private var playSurahJob: Job? = null
     private var prayerSyncJob: Job? = null
     private var scheduleDayJob: Job? = null
+    private var clockTickerJob: Job? = null
     private var lastSyncedSignature: String? = null
     private var lastTickerDateKey: String = ""
     private var catalogLoadDeferred: Deferred<List<Surah>>? = null
@@ -547,22 +555,12 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
         date: Date,
         altitudeMeters: Double
     ): Pair<PrayerTimeData, HijriDateInfo> {
-        val tzId = settings.timezone.ifBlank { TimeZone.getDefault().id }
-        if (settings.hasCoordinates) {
-            val cached = prayerTimesRepo.getCachedDay(settings, date)
-            if (cached != null) {
-                val mapped = AladhanMapper.toPrayerTimeData(
-                    cached = cached,
-                    settings = settings,
-                    date = date,
-                    displayTimezoneOverride = tzId
-                )
-                if (mapped != null) return mapped
-            }
-        }
-        val tz = TimeZone.getTimeZone(tzId)
-        return PrayerCalculator.getPrayerTimes(settings, date, altitudeMeters) to
-            PrayerCalculator.gregorianToHijri(date, timeZone = tz)
+        return PrayerTimeResolver.resolve(
+            prayerTimesRepo = prayerTimesRepo,
+            settings = settings,
+            date = date,
+            altitudeMeters = altitudeMeters
+        )
     }
 
     private fun prayerSyncSignature(settings: UserSettings, date: Date): String? {
@@ -636,22 +634,36 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
         return PrayerCalculator.getNextPrayer(prayerTimes, now, tomorrowFajr)
     }
 
-    private fun createInitialState(): SabrZenUiState {
+    private fun createInitialClockState(): ClockTickState {
         val deviceTz = TimeZone.getDefault()
         val settings = resolveEffectiveSettings(repo.loadSettings(), deviceTz)
         val now = Date()
-        val (prayerTimes, resolvedHijri) = resolvePrayerData(settings, now, 0.0)
-        val nextPrayer = computeNextPrayer(settings, prayerTimes, now, 0.0)
-        val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
+        val altitude = repo.loadAltitudeMeters()
+        val (prayerTimes, _) = resolvePrayerData(settings, now, altitude)
+        val nextPrayer = computeNextPrayer(settings, prayerTimes, now, altitude)
         val clockParts = formatClock(now, deviceTz, settings.use24HourFormat)
-        val dateText = formatGregorianDate(now, deviceTz)
-
-        val initialChecked = repo.loadPrayerTrackerForToday()
-        return SabrZenUiState(
-            settings = settings,
+        return ClockTickState(
             currentTimeText = clockParts.first,
             currentSecondsText = clockParts.second,
             currentPeriodText = clockParts.third,
+            nextPrayerCountdown = nextPrayer.countdown,
+            nextPrayerProgressFraction = nextPrayer.progressFraction
+        )
+    }
+
+    private fun createInitialState(): AeroDeenUiState {
+        val deviceTz = TimeZone.getDefault()
+        val settings = resolveEffectiveSettings(repo.loadSettings(), deviceTz)
+        val altitude = repo.loadAltitudeMeters()
+        val now = Date()
+        val (prayerTimes, resolvedHijri) = resolvePrayerData(settings, now, altitude)
+        val nextPrayer = computeNextPrayer(settings, prayerTimes, now, altitude)
+        val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
+        val dateText = formatGregorianDate(now, deviceTz)
+
+        val initialChecked = repo.loadPrayerTrackerForToday()
+        return AeroDeenUiState(
+            settings = settings,
             gregorianDateText = dateText,
             hijriDate = resolvedHijri,
             prayerTimes = prayerTimes,
@@ -672,16 +684,17 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
             kaabaDistanceKm = if (settings.hasCoordinates) {
                 PrayerCalculator.calculateDistanceToKaaba(settings.latitude, settings.longitude)
             } else 0,
-            altitudeMeters = 0.0
+            altitudeMeters = altitude
         )
     }
 
     private fun startClockTicker() {
+        if (clockTickerJob?.isActive == true) return
         val initialTz = TimeZone.getTimeZone(
             _uiState.value.prayerTimes.timezone.ifBlank { TimeZone.getDefault().id }
         )
         lastTickerDateKey = AladhanMapper.formatDatePath(Date(), initialTz)
-        viewModelScope.launch {
+        clockTickerJob = viewModelScope.launch {
             while (true) {
                 delay(1000L)
                 val now = Date()
@@ -715,24 +728,40 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
 
     fun refreshTimeAndPrayerData(now: Date = Date()) {
         val deviceTz = TimeZone.getDefault()
-        _uiState.update { state ->
-            val effectiveSettings = resolveEffectiveSettings(state.settings, deviceTz)
-            val (prayerTimes, hijri) = resolvePrayerDataMemoized(effectiveSettings, now, state.altitudeMeters)
-            val next = computeNextPrayer(effectiveSettings, prayerTimes, now, state.altitudeMeters)
-            val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
-            val clockParts = formatClock(now, deviceTz, effectiveSettings.use24HourFormat)
-            val dateText = formatGregorianDate(now, deviceTz)
-            state.copy(
-                settings = effectiveSettings,
-                currentTimeText = clockParts.first,
-                currentSecondsText = clockParts.second,
-                currentPeriodText = clockParts.third,
-                gregorianDateText = dateText,
-                hijriDate = hijri,
-                prayerTimes = prayerTimes,
-                nextPrayer = next,
-                currentPrayerName = currentPrayer
-            )
+        val state = _uiState.value
+        val effectiveSettings = resolveEffectiveSettings(state.settings, deviceTz)
+        val (prayerTimes, hijri) = resolvePrayerDataMemoized(effectiveSettings, now, state.altitudeMeters)
+        val next = computeNextPrayer(effectiveSettings, prayerTimes, now, state.altitudeMeters)
+        val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
+        val clockParts = formatClock(now, deviceTz, effectiveSettings.use24HourFormat)
+        val dateText = formatGregorianDate(now, deviceTz)
+
+        _clockState.value = ClockTickState(
+            currentTimeText = clockParts.first,
+            currentSecondsText = clockParts.second,
+            currentPeriodText = clockParts.third,
+            nextPrayerCountdown = next.countdown,
+            nextPrayerProgressFraction = next.progressFraction
+        )
+
+        val stableNextChanged = state.nextPrayer.name != next.name || state.nextPrayer.time != next.time
+        if (state.settings != effectiveSettings ||
+            state.gregorianDateText != dateText ||
+            state.hijriDate != hijri ||
+            state.prayerTimes != prayerTimes ||
+            stableNextChanged ||
+            state.currentPrayerName != currentPrayer
+        ) {
+            _uiState.update { current ->
+                current.copy(
+                    settings = effectiveSettings,
+                    gregorianDateText = dateText,
+                    hijriDate = hijri,
+                    prayerTimes = prayerTimes,
+                    nextPrayer = next,
+                    currentPrayerName = currentPrayer
+                )
+            }
         }
     }
 
@@ -788,6 +817,9 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
             val currentSig = prayerSyncSignature(currentEffective, now)
             if (currentSig != signature) return@launch
 
+            if (todayResult.isSuccess || tomorrowResult.isSuccess) {
+                reschedulePrayerAlarmsAsync(currentEffective, _uiState.value.altitudeMeters)
+            }
             if (todayResult.isSuccess) {
                 _uiState.update { it.copy(isSyncingPrayerTimes = false, prayerSyncStatusNote = null) }
                 refreshTimeAndPrayerData(Date())
@@ -923,10 +955,23 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
 
     fun onHostStarted() {
         playbackManager.reattachActiveSessionIfRunning()
+        startClockTicker()
+        if (locationListener == null) {
+            registerLocationUpdatesIfPermitted()
+        }
+    }
+
+    fun onHostStopped() {
+        clockTickerJob?.cancel()
+        clockTickerJob = null
+        val app = getApplication<Application>()
+        LocationHelper.unregisterLocationUpdates(app, locationListener)
+        locationListener = null
     }
 
     fun refreshOnForeground() {
         playbackManager.reattachActiveSessionIfRunning()
+        startClockTicker()
         reloadPrayerTrackerForToday()
         refreshTimeAndPrayerData()
         refreshLocationIfPermitted()
@@ -1061,6 +1106,8 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
 
     override fun onCleared() {
         super.onCleared()
+        clockTickerJob?.cancel()
+        clockTickerJob = null
         val app = getApplication<Application>()
         timeChangeReceiver?.let { receiver ->
             runCatching { app.unregisterReceiver(receiver) }
@@ -1108,6 +1155,7 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
             effectiveSettings.locationSource == LocationSource.MANUAL -> 0.0
             else -> prevState.altitudeMeters
         }
+        repo.saveAltitudeMeters(nextAltitude)
         val (prayerTimes, hijri) = resolvePrayerData(effectiveSettings, now, nextAltitude)
         val next = computeNextPrayer(effectiveSettings, prayerTimes, now, nextAltitude)
         val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
@@ -1115,12 +1163,16 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
         val dateText = formatGregorianDate(now, deviceTz)
         val prevSignature = prayerSyncSignature(prevState.settings, now)
         val newSignature = prayerSyncSignature(effectiveSettings, now)
+        _clockState.value = ClockTickState(
+            currentTimeText = clockParts.first,
+            currentSecondsText = clockParts.second,
+            currentPeriodText = clockParts.third,
+            nextPrayerCountdown = next.countdown,
+            nextPrayerProgressFraction = next.progressFraction
+        )
         _uiState.update {
             it.copy(
                 settings = effectiveSettings,
-                currentTimeText = clockParts.first,
-                currentSecondsText = clockParts.second,
-                currentPeriodText = clockParts.third,
                 gregorianDateText = dateText,
                 hijriDate = hijri,
                 prayerTimes = prayerTimes,
@@ -1190,29 +1242,15 @@ class SabrZenViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun togglePrayerChecked(prayer: String) {
-        val todayKey = LocalDate.now(TimeZone.getDefault().toZoneId()).toString()
-        val canIncrementStreak = lastStreakDate != todayKey
-        val nextState = _uiState.updateAndGet { state ->
-            val updated = state.prayerChecked.toMutableMap().apply {
-                put(prayer, !(this[prayer] ?: false))
-            }
-            val completedNow = updated.values.all { it } && !state.prayerChecked.values.all { it }
-            val newStreak = if (completedNow && canIncrementStreak) {
-                state.streakDays + 1
-            } else {
-                state.streakDays
-            }
-            state.copy(prayerChecked = updated, streakDays = newStreak)
+        val update = repo.togglePrayerChecked(prayer)
+        lastStreakDate = update.streakDate
+        _uiState.update { state ->
+            state.copy(
+                prayerChecked = update.checked,
+                streakDays = update.streakDays,
+                prayerHistory = update.historySummary
+            )
         }
-        val persistedStreakDate = if (nextState.prayerChecked.values.all { it } && canIncrementStreak) {
-            lastStreakDate = todayKey
-            todayKey
-        } else {
-            null
-        }
-        repo.savePrayerTracker(nextState.prayerChecked, nextState.streakDays, persistedStreakDate)
-        val updatedHistory = repo.loadPrayerHistorySummary(todayChecked = nextState.prayerChecked)
-        _uiState.update { it.copy(prayerHistory = updatedHistory) }
     }
 
     fun incrementTasbeeh() {

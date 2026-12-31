@@ -24,10 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.designsystem.DotMatrixDivider
-import com.example.ui.designsystem.SabrZenButton
-import com.example.ui.designsystem.SabrZenButtonStyle
-import com.example.ui.theme.SabrZenColors
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.designsystem.AeroDeenButton
+import com.example.ui.designsystem.AeroDeenButtonStyle
+import com.example.ui.theme.AeroDeenColors
+import com.example.ui.theme.AeroDeenTypography
 import kotlinx.coroutines.launch
 
 private data class OnboardingPage(
@@ -76,7 +76,7 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SabrZenColors.PureBlack)
+            .background(AeroDeenColors.PureBlack)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(24.dp)
             .testTag("onboarding_screen"),
@@ -95,12 +95,12 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(SabrZenColors.SignalRed)
+                        .background(AeroDeenColors.SignalRed)
                 )
                 Text(
                     text = "AERODEEN",
-                    style = SabrZenTypography.dotLabel,
-                    color = SabrZenColors.OffWhite
+                    style = AeroDeenTypography.dotLabel,
+                    color = AeroDeenColors.OffWhite
                 )
             }
             Box(
@@ -115,7 +115,7 @@ fun OnboardingScreen(
                 Text(
                     text = "SKIP",
                     style = MaterialTheme.typography.labelLarge,
-                    color = SabrZenColors.ConcreteGray
+                    color = AeroDeenColors.ConcreteGray
                 )
             }
         }
@@ -138,8 +138,8 @@ fun OnboardingScreen(
                         .fillMaxWidth()
                         .height(260.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(SabrZenColors.PureBlack)
-                        .border(1.dp, SabrZenColors.SubtleDarkBorder, RoundedCornerShape(20.dp)),
+                        .background(AeroDeenColors.PureBlack)
+                        .border(1.dp, AeroDeenColors.SubtleDarkBorder, RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (page.isCircularImage) {
@@ -168,24 +168,24 @@ fun OnboardingScreen(
                     ) {
                         Text(
                             text = page.indexLabel,
-                            style = SabrZenTypography.monoTabular,
-                            color = SabrZenColors.SignalRed
+                            style = AeroDeenTypography.monoTabular,
+                            color = AeroDeenColors.SignalRed
                         )
                         Text(
                             text = "// ${page.tag}",
-                            style = SabrZenTypography.dotLabel,
-                            color = SabrZenColors.ConcreteGray
+                            style = AeroDeenTypography.dotLabel,
+                            color = AeroDeenColors.ConcreteGray
                         )
                     }
                     Text(
                         text = page.title,
                         style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                        color = SabrZenColors.OffWhite
+                        color = AeroDeenColors.OffWhite
                     )
                     Text(
                         text = page.description,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = SabrZenColors.ConcreteGray
+                        color = AeroDeenColors.ConcreteGray
                     )
                 }
             }
@@ -207,15 +207,15 @@ fun OnboardingScreen(
                                 .height(8.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (active) SabrZenColors.SignalRed
-                                    else SabrZenColors.StrongDarkBorder
+                                    if (active) AeroDeenColors.SignalRed
+                                    else AeroDeenColors.StrongDarkBorder
                                 )
                         )
                     }
                 }
 
                 val isLast = pagerState.currentPage == pages.lastIndex
-                SabrZenButton(
+                AeroDeenButton(
                     text = if (isLast) "Enter AeroDeen" else "Continue",
                     onClick = {
                         if (isLast) {
@@ -226,7 +226,7 @@ fun OnboardingScreen(
                             }
                         }
                     },
-                    style = if (isLast) SabrZenButtonStyle.ACCENT_RED else SabrZenButtonStyle.PRIMARY,
+                    style = if (isLast) AeroDeenButtonStyle.ACCENT_RED else AeroDeenButtonStyle.PRIMARY,
                     testTag = "onboarding_next_button"
                 )
             }

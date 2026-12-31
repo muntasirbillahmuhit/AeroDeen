@@ -23,9 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.designsystem.DotMatrixProgressBar
-import com.example.ui.designsystem.SabrZenLogoMark
-import com.example.ui.theme.SabrZenColors
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.designsystem.AeroDeenLogoMark
+import com.example.ui.theme.AeroDeenColors
+import com.example.ui.theme.AeroDeenTypography
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -52,7 +52,7 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SabrZenColors.PureBlack)
+            .background(AeroDeenColors.PureBlack)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(32.dp)
             .testTag("splash_screen"),
@@ -65,20 +65,20 @@ fun SplashScreen(
                 .alpha(alpha.value)
                 .scale(scale.value)
         ) {
-            SabrZenLogoMark(
+            AeroDeenLogoMark(
                 modifier = Modifier.size(104.dp),
-                lineColor = SabrZenColors.OffWhite,
-                accentColor = SabrZenColors.SignalRed,
+                lineColor = AeroDeenColors.OffWhite,
+                accentColor = AeroDeenColors.SignalRed,
                 strokeWidthDp = 2.2f
             )
             Spacer(modifier = Modifier.height(28.dp))
             Text(
                 text = "AERODEEN",
-                style = SabrZenTypography.dotDisplayMedium.copy(
+                style = AeroDeenTypography.dotDisplayMedium.copy(
                     fontSize = 38.sp,
                     letterSpacing = 6.sp
                 ),
-                color = SabrZenColors.OffWhite
+                color = AeroDeenColors.OffWhite
             )
             Spacer(modifier = Modifier.height(10.dp))
             Row(
@@ -89,7 +89,7 @@ fun SplashScreen(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(SabrZenColors.SignalRed)
+                        .background(AeroDeenColors.SignalRed)
                 )
                 Text(
                     text = "FIND PEACE. LIVE ISLAM.",
@@ -97,7 +97,7 @@ fun SplashScreen(
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 2.sp
                     ),
-                    color = SabrZenColors.ConcreteGray
+                    color = AeroDeenColors.ConcreteGray
                 )
             }
         }
@@ -113,8 +113,8 @@ fun SplashScreen(
             DotMatrixProgressBar(progress = progress.value, segments = 16)
             Text(
                 text = "MINIMALIST ISLAMIC COMPANION",
-                style = SabrZenTypography.dotLabel,
-                color = SabrZenColors.ConcreteGray.copy(alpha = 0.7f)
+                style = AeroDeenTypography.dotLabel,
+                color = AeroDeenColors.ConcreteGray.copy(alpha = 0.7f)
             )
         }
     }

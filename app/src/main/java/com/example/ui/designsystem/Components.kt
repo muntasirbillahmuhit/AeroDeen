@@ -46,21 +46,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
 
-enum class SabrZenButtonStyle {
+enum class AeroDeenButtonStyle {
     PRIMARY,
     OUTLINED,
     ACCENT_RED
 }
 
 @Composable
-fun SabrZenButton(
+fun AeroDeenButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: SabrZenButtonStyle = SabrZenButtonStyle.PRIMARY,
+    style: AeroDeenButtonStyle = AeroDeenButtonStyle.PRIMARY,
     leadingIcon: ImageVector? = null,
     enabled: Boolean = true,
     testTag: String? = null
@@ -72,20 +72,20 @@ fun SabrZenButton(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "btnScale"
     )
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
 
     val containerColor = when (style) {
-        SabrZenButtonStyle.PRIMARY -> MaterialTheme.colorScheme.primary
-        SabrZenButtonStyle.ACCENT_RED -> tokens.signalRed
-        SabrZenButtonStyle.OUTLINED -> Color.Transparent
+        AeroDeenButtonStyle.PRIMARY -> MaterialTheme.colorScheme.primary
+        AeroDeenButtonStyle.ACCENT_RED -> tokens.signalRed
+        AeroDeenButtonStyle.OUTLINED -> Color.Transparent
     }
     val contentColor = when (style) {
-        SabrZenButtonStyle.PRIMARY -> MaterialTheme.colorScheme.onPrimary
-        SabrZenButtonStyle.ACCENT_RED -> MaterialTheme.colorScheme.onSecondary
-        SabrZenButtonStyle.OUTLINED -> MaterialTheme.colorScheme.onBackground
+        AeroDeenButtonStyle.PRIMARY -> MaterialTheme.colorScheme.onPrimary
+        AeroDeenButtonStyle.ACCENT_RED -> MaterialTheme.colorScheme.onSecondary
+        AeroDeenButtonStyle.OUTLINED -> MaterialTheme.colorScheme.onBackground
     }
     val border = when (style) {
-        SabrZenButtonStyle.OUTLINED -> BorderStroke(1.dp, tokens.borderStrong)
+        AeroDeenButtonStyle.OUTLINED -> BorderStroke(1.dp, tokens.borderStrong)
         else -> null
     }
 
@@ -128,7 +128,7 @@ fun SabrZenButton(
 }
 
 @Composable
-fun SabrZenCard(
+fun AeroDeenCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     highlighted: Boolean = false,
@@ -138,7 +138,7 @@ fun SabrZenCard(
     contentPadding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val borderColor = when {
         accentBorder -> tokens.signalRed
         highlighted -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
@@ -184,13 +184,13 @@ fun SabrZenCard(
 }
 
 @Composable
-fun SabrZenTopBar(
+fun AeroDeenTopBar(
     title: String,
     subtitle: String? = null,
     onBackClick: (() -> Unit)? = null,
     trailingAction: (@Composable () -> Unit)? = null
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -223,7 +223,7 @@ fun SabrZenTopBar(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = SabrZenIcons.Back,
+                                imageVector = AeroDeenIcons.Back,
                                 contentDescription = "Back",
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.size(20.dp)
@@ -255,7 +255,7 @@ fun SabrZenTopBar(
                                 )
                                 Text(
                                     text = currentSubtitle.uppercase(),
-                                    style = SabrZenTypography.dotLabel,
+                                    style = AeroDeenTypography.dotLabel,
                                     color = tokens.textMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -282,7 +282,7 @@ fun SabrZenTopBar(
     }
 }
 
-data class SabrZenNavItem(
+data class AeroDeenNavItem(
     val route: String,
     val label: String,
     val icon: ImageVector,
@@ -290,12 +290,12 @@ data class SabrZenNavItem(
 )
 
 @Composable
-fun SabrZenBottomBar(
-    items: List<SabrZenNavItem>,
+fun AeroDeenBottomBar(
+    items: List<AeroDeenNavItem>,
     selectedRoute: String,
     onSelect: (String) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Surface(
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, tokens.borderSubtle),
@@ -322,7 +322,7 @@ fun SabrZenBottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    SabrZenNavItemContent(item = item, isSelected = isSelected)
+                    AeroDeenNavItemContent(item = item, isSelected = isSelected)
                 }
             }
         }
@@ -330,12 +330,12 @@ fun SabrZenBottomBar(
 }
 
 @Composable
-fun SabrZenNavigationRail(
-    items: List<SabrZenNavItem>,
+fun AeroDeenNavigationRail(
+    items: List<AeroDeenNavItem>,
     selectedRoute: String,
     onSelect: (String) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Surface(
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, tokens.borderSubtle),
@@ -349,7 +349,7 @@ fun SabrZenNavigationRail(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SabrZenLogoMark(modifier = Modifier.size(34.dp))
+            AeroDeenLogoMark(modifier = Modifier.size(34.dp))
             Spacer(modifier = Modifier.height(12.dp))
             items.forEach { item ->
                 val isSelected = selectedRoute == item.route
@@ -367,7 +367,7 @@ fun SabrZenNavigationRail(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    SabrZenNavItemContent(item = item, isSelected = isSelected)
+                    AeroDeenNavItemContent(item = item, isSelected = isSelected)
                 }
             }
         }
@@ -375,11 +375,11 @@ fun SabrZenNavigationRail(
 }
 
 @Composable
-private fun SabrZenNavItemContent(
-    item: SabrZenNavItem,
+private fun AeroDeenNavItemContent(
+    item: AeroDeenNavItem,
     isSelected: Boolean
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val contentColor = if (isSelected) MaterialTheme.colorScheme.onBackground else tokens.textMuted
     Box(contentAlignment = Alignment.TopEnd) {
         Icon(
@@ -408,7 +408,7 @@ private fun SabrZenNavItemContent(
 }
 
 @Composable
-fun SabrZenDialog(
+fun AeroDeenDialog(
     title: String,
     subtitle: String? = null,
     onDismissRequest: () -> Unit,
@@ -417,7 +417,7 @@ fun SabrZenDialog(
     dismissText: String = "Close",
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Dialog(onDismissRequest = onDismissRequest) {
         Surface(
             shape = RoundedCornerShape(20.dp),
@@ -448,7 +448,7 @@ fun SabrZenDialog(
                                 )
                                 Text(
                                     text = subtitle.uppercase(),
-                                    style = SabrZenTypography.dotLabel,
+                                    style = AeroDeenTypography.dotLabel,
                                     color = tokens.textMuted
                                 )
                             }
@@ -465,7 +465,7 @@ fun SabrZenDialog(
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
-                            imageVector = SabrZenIcons.Close,
+                            imageVector = AeroDeenIcons.Close,
                             contentDescription = "Close dialog",
                             tint = tokens.textMuted
                         )
@@ -477,16 +477,16 @@ fun SabrZenDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)
                 ) {
-                    SabrZenButton(
+                    AeroDeenButton(
                         text = dismissText,
                         onClick = onDismissRequest,
-                        style = SabrZenButtonStyle.OUTLINED
+                        style = AeroDeenButtonStyle.OUTLINED
                     )
                     if (confirmText != null && onConfirm != null) {
-                        SabrZenButton(
+                        AeroDeenButton(
                             text = confirmText,
                             onClick = onConfirm,
-                            style = SabrZenButtonStyle.ACCENT_RED
+                            style = AeroDeenButtonStyle.ACCENT_RED
                         )
                     }
                 }
@@ -500,7 +500,7 @@ fun DotMatrixDivider(
     modifier: Modifier = Modifier,
     dotSpacingDp: Dp = 6.dp
 ) {
-    val dotColor = SabrZenThemeTokens.colors.borderSubtle
+    val dotColor = AeroDeenThemeTokens.colors.borderSubtle
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -526,7 +526,7 @@ fun DotMatrixBadge(
     modifier: Modifier = Modifier,
     accentRed: Boolean = false
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
@@ -562,7 +562,7 @@ fun DotMatrixProgressBar(
     modifier: Modifier = Modifier,
     segments: Int = 20
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val activeColor = tokens.signalRed
     val inactiveColor = tokens.borderSubtle
     val clamped = progress.coerceIn(0f, 1f)
@@ -590,11 +590,11 @@ fun DotMatrixProgressBar(
 }
 
 @Composable
-fun SabrZenLoadingIndicator(
+fun AeroDeenLoadingIndicator(
     modifier: Modifier = Modifier,
     label: String = "LOADING"
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Column(
         modifier = modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -608,14 +608,14 @@ fun SabrZenLoadingIndicator(
         )
         Text(
             text = label.uppercase(),
-            style = SabrZenTypography.dotLabel,
+            style = AeroDeenTypography.dotLabel,
             color = tokens.textMuted
         )
     }
 }
 
 @Composable
-fun SabrZenTextField(
+fun AeroDeenTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
@@ -627,7 +627,7 @@ fun SabrZenTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     testTag: String? = null
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,

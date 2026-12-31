@@ -28,7 +28,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.sabrzen.app"
+        applicationId = "com.aerodeen.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -40,12 +40,17 @@ android {
         }
     }
 
+    val debugKeystoreFile = file("${rootDir}/debug.keystore")
+    val hasDebugKeystore = debugKeystoreFile.isFile
+
     signingConfigs {
-        create("debugConfig") {
-            storeFile = file("${rootDir}/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (hasDebugKeystore) {
+            create("debugConfig") {
+                storeFile = debugKeystoreFile
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
         if (releaseSigningConfigured) {
             create("release") {
@@ -60,7 +65,9 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debugConfig")
+            if (hasDebugKeystore) {
+                signingConfig = signingConfigs.getByName("debugConfig")
+            }
         }
         release {
             isMinifyEnabled = true
@@ -134,6 +141,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
     implementation("androidx.media3:media3-common:1.4.1")
+
+    // WorkManager for resilient background Surah audio downloads
+    implementation("androidx.work:work-runtime:2.11.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")

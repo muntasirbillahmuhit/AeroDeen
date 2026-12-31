@@ -20,76 +20,76 @@ import androidx.core.view.WindowCompat
 import com.example.data.ThemeMode
 
 private val DarkColorScheme = darkColorScheme(
-    primary = SabrZenColors.OffWhite,
-    onPrimary = SabrZenColors.PureBlack,
-    primaryContainer = SabrZenColors.ElevatedCharcoal,
-    onPrimaryContainer = SabrZenColors.OffWhite,
-    secondary = SabrZenColors.SignalRed,
-    onSecondary = SabrZenColors.PureWhite,
-    secondaryContainer = SabrZenColors.SignalRedSoftDark,
-    onSecondaryContainer = SabrZenColors.OffWhite,
-    tertiary = SabrZenColors.ConcreteGray,
-    onTertiary = SabrZenColors.PureBlack,
-    background = SabrZenColors.PureBlack,
-    onBackground = SabrZenColors.OffWhite,
-    surface = SabrZenColors.DeepCharcoal,
-    onSurface = SabrZenColors.OffWhite,
-    surfaceVariant = SabrZenColors.ElevatedCharcoal,
-    onSurfaceVariant = SabrZenColors.ConcreteGray,
-    outline = SabrZenColors.SubtleDarkBorder,
-    outlineVariant = SabrZenColors.StrongDarkBorder,
-    error = SabrZenColors.SignalRed,
-    onError = SabrZenColors.PureWhite
+    primary = AeroDeenColors.OffWhite,
+    onPrimary = AeroDeenColors.PureBlack,
+    primaryContainer = AeroDeenColors.ElevatedCharcoal,
+    onPrimaryContainer = AeroDeenColors.OffWhite,
+    secondary = AeroDeenColors.SignalRed,
+    onSecondary = AeroDeenColors.PureWhite,
+    secondaryContainer = AeroDeenColors.SignalRedSoftDark,
+    onSecondaryContainer = AeroDeenColors.OffWhite,
+    tertiary = AeroDeenColors.ConcreteGray,
+    onTertiary = AeroDeenColors.PureBlack,
+    background = AeroDeenColors.PureBlack,
+    onBackground = AeroDeenColors.OffWhite,
+    surface = AeroDeenColors.DeepCharcoal,
+    onSurface = AeroDeenColors.OffWhite,
+    surfaceVariant = AeroDeenColors.ElevatedCharcoal,
+    onSurfaceVariant = AeroDeenColors.ConcreteGray,
+    outline = AeroDeenColors.SubtleDarkBorder,
+    outlineVariant = AeroDeenColors.StrongDarkBorder,
+    error = AeroDeenColors.SignalRed,
+    onError = AeroDeenColors.PureWhite
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = SabrZenColors.PureBlack,
-    onPrimary = SabrZenColors.OffWhite,
-    primaryContainer = SabrZenColors.LightSurfaceVariant,
-    onPrimaryContainer = SabrZenColors.PureBlack,
-    secondary = SabrZenColors.SignalRed,
-    onSecondary = SabrZenColors.PureWhite,
-    secondaryContainer = SabrZenColors.SignalRedSoftLight,
-    onSecondaryContainer = SabrZenColors.PureBlack,
-    tertiary = SabrZenColors.MutedGrayLight,
-    onTertiary = SabrZenColors.PureWhite,
-    background = SabrZenColors.OffWhite,
-    onBackground = SabrZenColors.PureBlack,
-    surface = SabrZenColors.PureWhite,
-    onSurface = SabrZenColors.PureBlack,
-    surfaceVariant = SabrZenColors.LightSurfaceVariant,
-    onSurfaceVariant = SabrZenColors.MutedGrayLight,
-    outline = SabrZenColors.SubtleLightBorder,
-    outlineVariant = SabrZenColors.StrongLightBorder,
-    error = SabrZenColors.SignalRed,
-    onError = SabrZenColors.PureWhite
+    primary = AeroDeenColors.PureBlack,
+    onPrimary = AeroDeenColors.OffWhite,
+    primaryContainer = AeroDeenColors.LightSurfaceVariant,
+    onPrimaryContainer = AeroDeenColors.PureBlack,
+    secondary = AeroDeenColors.SignalRed,
+    onSecondary = AeroDeenColors.PureWhite,
+    secondaryContainer = AeroDeenColors.SignalRedSoftLight,
+    onSecondaryContainer = AeroDeenColors.PureBlack,
+    tertiary = AeroDeenColors.MutedGrayLight,
+    onTertiary = AeroDeenColors.PureWhite,
+    background = AeroDeenColors.OffWhite,
+    onBackground = AeroDeenColors.PureBlack,
+    surface = AeroDeenColors.PureWhite,
+    onSurface = AeroDeenColors.PureBlack,
+    surfaceVariant = AeroDeenColors.LightSurfaceVariant,
+    onSurfaceVariant = AeroDeenColors.MutedGrayLight,
+    outline = AeroDeenColors.SubtleLightBorder,
+    outlineVariant = AeroDeenColors.StrongLightBorder,
+    error = AeroDeenColors.SignalRed,
+    onError = AeroDeenColors.PureWhite
 )
 
-private val DarkExtendedColors = SabrZenExtendedColors(
-    signalRed = SabrZenColors.SignalRed,
-    signalRedContainer = SabrZenColors.SignalRedSoftDark,
-    borderSubtle = SabrZenColors.SubtleDarkBorder,
-    borderStrong = SabrZenColors.StrongDarkBorder,
-    dotGrid = SabrZenColors.ConcreteGray.copy(alpha = 0.24f),
-    textMuted = SabrZenColors.ConcreteGray,
-    surfaceElevated = SabrZenColors.ElevatedCharcoal,
+private val DarkExtendedColors = AeroDeenExtendedColors(
+    signalRed = AeroDeenColors.SignalRed,
+    signalRedContainer = AeroDeenColors.SignalRedSoftDark,
+    borderSubtle = AeroDeenColors.SubtleDarkBorder,
+    borderStrong = AeroDeenColors.StrongDarkBorder,
+    dotGrid = AeroDeenColors.ConcreteGray.copy(alpha = 0.24f),
+    textMuted = AeroDeenColors.ConcreteGray,
+    surfaceElevated = AeroDeenColors.ElevatedCharcoal,
     isDark = true
 )
 
-private val LightExtendedColors = SabrZenExtendedColors(
-    signalRed = SabrZenColors.SignalRed,
-    signalRedContainer = SabrZenColors.SignalRedSoftLight,
-    borderSubtle = SabrZenColors.SubtleLightBorder,
-    borderStrong = SabrZenColors.StrongLightBorder,
-    dotGrid = SabrZenColors.MutedGrayLight.copy(alpha = 0.20f),
-    textMuted = SabrZenColors.MutedGrayLight,
-    surfaceElevated = SabrZenColors.LightSurfaceVariant,
+private val LightExtendedColors = AeroDeenExtendedColors(
+    signalRed = AeroDeenColors.SignalRed,
+    signalRedContainer = AeroDeenColors.SignalRedSoftLight,
+    borderSubtle = AeroDeenColors.SubtleLightBorder,
+    borderStrong = AeroDeenColors.StrongLightBorder,
+    dotGrid = AeroDeenColors.MutedGrayLight.copy(alpha = 0.20f),
+    textMuted = AeroDeenColors.MutedGrayLight,
+    surfaceElevated = AeroDeenColors.LightSurfaceVariant,
     isDark = false
 )
 
-val LocalSabrZenColors = staticCompositionLocalOf { DarkExtendedColors }
+val LocalAeroDeenColors = staticCompositionLocalOf { DarkExtendedColors }
 
-val SabrZenShapes = Shapes(
+val AeroDeenShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
@@ -97,15 +97,15 @@ val SabrZenShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp)
 )
 
-object SabrZenThemeTokens {
-    val colors: SabrZenExtendedColors
+object AeroDeenThemeTokens {
+    val colors: AeroDeenExtendedColors
         @Composable
         @ReadOnlyComposable
-        get() = LocalSabrZenColors.current
+        get() = LocalAeroDeenColors.current
 }
 
 @Composable
-fun SabrZenTheme(
+fun AeroDeenTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
     content: @Composable () -> Unit
 ) {
@@ -117,7 +117,7 @@ fun SabrZenTheme(
 
     val colorScheme = if (isDark) DarkColorScheme else LightColorScheme
     val extendedColors = if (isDark) DarkExtendedColors else LightExtendedColors
-    val typography = SabrZenTypography.materialTypography
+    val typography = AeroDeenTypography.materialTypography
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -131,11 +131,11 @@ fun SabrZenTheme(
         }
     }
 
-    CompositionLocalProvider(LocalSabrZenColors provides extendedColors) {
+    CompositionLocalProvider(LocalAeroDeenColors provides extendedColors) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = SabrZenShapes,
+            shapes = AeroDeenShapes,
             content = content
         )
     }

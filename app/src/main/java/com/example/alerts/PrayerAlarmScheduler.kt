@@ -15,6 +15,9 @@ import com.example.MainActivity
 import com.example.R
 import com.example.data.PrayerCalculator
 import com.example.data.PrayerTimeData
+import com.example.data.PrayerTimeResolver
+import com.example.data.PrayerTimesRepository
+import com.example.data.PreferencesRepository
 import com.example.data.UserSettings
 import java.util.Calendar
 import java.util.Date
@@ -66,7 +69,8 @@ object PrayerAlarmScheduler {
     fun computeUpcomingAlarms(
         settings: UserSettings,
         nowMillis: Long = System.currentTimeMillis(),
-        altitudeMeters: Double = 0.0
+        altitudeMeters: Double = 0.0,
+        prayerTimesRepo: PrayerTimesRepository? = null
     ): List<ScheduledPrayerAlarm> {
         if (!settings.prayerAlertsEnabled) return emptyList()
         val enabledSet = settings.enabledPrayerAlerts
@@ -83,8 +87,16 @@ object PrayerAlarmScheduler {
             add(Calendar.DAY_OF_YEAR, 1)
         }.time
 
-        val todayTimes = PrayerCalculator.getPrayerTimes(settings, today, altitudeMeters)
-        val tomorrowTimes = PrayerCalculator.getPrayerTimes(settings, tomorrow, altitudeMeters)
+        val todayTimes = if (prayerTimesRepo != null) {
+            PrayerTimeResolver.resolve(prayerTimesRepo, settings, today, altitudeMeters).first
+        } else {
+            PrayerCalculator.getPrayerTimes(settings, today, altitudeMeters)
+        }
+        val tomorrowTimes = if (prayerTimesRepo != null) {
+            PrayerTimeResolver.resolve(prayerTimesRepo, settings, tomorrow, altitudeMeters).first
+        } else {
+            PrayerCalculator.getPrayerTimes(settings, tomorrow, altitudeMeters)
+        }
         val leadMinutes = settings.reminderLeadMinutes.coerceIn(0, 60)
         val result = ArrayList<ScheduledPrayerAlarm>(PRAYER_NAMES.size * 2)
 
@@ -140,7 +152,8 @@ object PrayerAlarmScheduler {
         context: Context,
         settings: UserSettings,
         nowMillis: Long = System.currentTimeMillis(),
-        altitudeMeters: Double = 0.0
+        altitudeMeters: Double? = null,
+        prayerTimesRepo: PrayerTimesRepository? = null
     ) {
         val appContext = context.applicationContext ?: context
         val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
@@ -149,7 +162,14 @@ object PrayerAlarmScheduler {
         // Clear all previously scheduled prayer & pre-reminder alarms first to prevent duplicates.
         cancelAll(appContext)
 
-        val upcoming = computeUpcomingAlarms(settings, nowMillis, altitudeMeters)
+        val resolvedAltitude = altitudeMeters ?: PreferencesRepository(appContext).loadAltitudeMeters()
+        val resolvedRepo = prayerTimesRepo ?: PrayerTimesRepository(appContext)
+        val upcoming = computeUpcomingAlarms(
+            settings = settings,
+            nowMillis = nowMillis,
+            altitudeMeters = resolvedAltitude,
+            prayerTimesRepo = resolvedRepo
+        )
         val useExact = canScheduleExactAlarms(appContext)
 
         upcoming.forEach { alarm ->

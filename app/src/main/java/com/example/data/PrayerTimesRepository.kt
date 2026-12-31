@@ -472,7 +472,7 @@ class PrayerTimesRepository(
 
     companion object {
         private const val BASE_URL = "https://api.aladhan.com/"
-        private const val PREFS_NAME = "sabrzen_prayer_cache"
+        private const val PREFS_NAME = "aerodeen_prayer_cache"
         private const val KEY_CACHE_JSON = "cached_days_v1"
         private const val MAX_PERSISTED_ENTRIES = 14
         private const val CACHE_FRESH_MS = 6L * 60L * 60L * 1000L

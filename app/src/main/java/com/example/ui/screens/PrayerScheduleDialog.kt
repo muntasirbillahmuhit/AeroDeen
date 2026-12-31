@@ -39,12 +39,12 @@ import com.example.R
 import com.example.data.PrayerScheduleDayState
 import com.example.data.PrayerTimeSource
 import com.example.data.UserSettings
-import com.example.ui.designsystem.SabrZenDialog
-import com.example.ui.designsystem.SabrZenIcons
+import com.example.ui.designsystem.AeroDeenDialog
+import com.example.ui.designsystem.AeroDeenIcons
 import com.example.ui.designsystem.DotMatrixBadge
 import com.example.ui.designsystem.DotMatrixDivider
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
 import java.util.Locale
 
 @Composable
@@ -68,7 +68,7 @@ internal fun DailyPrayerScheduleDialog(
     onOpenTracker: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val prayerTimes = scheduleDay.prayerTimes
     val activeMethod = prayerTimes.calculationMethod.ifBlank { settings.calculationMethod }
     val isToday = scheduleDay.dayOffset == 0
@@ -82,7 +82,7 @@ internal fun DailyPrayerScheduleDialog(
         }
     }
 
-    SabrZenDialog(
+    AeroDeenDialog(
         title = stringResource(R.string.prayer_schedule_title),
         subtitle = "$activeMethod • ${settings.madhab}",
         onDismissRequest = onDismiss,
@@ -111,7 +111,7 @@ internal fun DailyPrayerScheduleDialog(
                     modifier = Modifier.testTag("schedule_prev_day_button")
                 ) {
                     Icon(
-                        imageVector = SabrZenIcons.ChevronLeft,
+                        imageVector = AeroDeenIcons.ChevronLeft,
                         contentDescription = stringResource(R.string.prayer_schedule_prev_day),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
@@ -130,7 +130,7 @@ internal fun DailyPrayerScheduleDialog(
                 ) {
                     Text(
                         text = relativeLabel,
-                        style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                        style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                         color = if (isToday) tokens.signalRed else tokens.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -158,7 +158,7 @@ internal fun DailyPrayerScheduleDialog(
                     modifier = Modifier.testTag("schedule_next_day_button")
                 ) {
                     Icon(
-                        imageVector = SabrZenIcons.ChevronRight,
+                        imageVector = AeroDeenIcons.ChevronRight,
                         contentDescription = stringResource(R.string.prayer_schedule_next_day),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
@@ -200,7 +200,7 @@ internal fun DailyPrayerScheduleDialog(
                             )
                         } else {
                             Icon(
-                                imageVector = SabrZenIcons.Refresh,
+                                imageVector = AeroDeenIcons.Refresh,
                                 contentDescription = stringResource(R.string.prayer_refresh_desc),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(18.dp)
@@ -270,20 +270,20 @@ internal fun DailyPrayerScheduleDialog(
                         if (isNext) {
                             Text(
                                 text = stringResource(R.string.prayer_next_label),
-                                style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                                style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                                 color = tokens.signalRed
                             )
                         } else if (isCurrent) {
                             Text(
                                 text = stringResource(R.string.prayer_now_label),
-                                style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                                style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                                 color = tokens.textMuted
                             )
                         }
                     }
                     Text(
                         text = time,
-                        style = SabrZenTypography.monoTabular,
+                        style = AeroDeenTypography.monoTabular,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -314,7 +314,7 @@ internal fun DailyPrayerScheduleDialog(
                         )
                         Text(
                             text = time,
-                            style = SabrZenTypography.monoTabular.copy(fontSize = 13.sp),
+                            style = AeroDeenTypography.monoTabular.copy(fontSize = 13.sp),
                             color = tokens.textMuted
                         )
                     }
@@ -335,7 +335,7 @@ internal fun DailyPrayerScheduleDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = SabrZenIcons.Tune,
+                    imageVector = AeroDeenIcons.Tune,
                     contentDescription = null,
                     tint = tokens.textMuted,
                     modifier = Modifier.size(16.dp)

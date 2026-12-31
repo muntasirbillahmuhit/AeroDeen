@@ -33,14 +33,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.audio.QuranAudioService
 import com.example.data.LocationHelper
-import com.example.data.SabrZenUiState
-import com.example.data.SabrZenViewModel
+import com.example.data.AeroDeenUiState
+import com.example.data.AeroDeenViewModel
 import com.example.data.Surah
 import com.example.data.ThemeMode
 import com.example.data.UserSettings
 import com.example.ui.designsystem.*
 import com.example.ui.screens.*
-import com.example.ui.theme.SabrZenTheme
+import com.example.ui.theme.AeroDeenTheme
 
 class MainActivity : ComponentActivity() {
     private var openPlayerSignal by mutableIntStateOf(0)
@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            val viewModel: SabrZenViewModel = viewModel()
+            val viewModel: AeroDeenViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
                     when (event) {
                         Lifecycle.Event.ON_START -> viewModel.onHostStarted()
                         Lifecycle.Event.ON_RESUME -> viewModel.refreshOnForeground()
+                        Lifecycle.Event.ON_STOP -> viewModel.onHostStopped()
                         else -> Unit
                     }
                 }
@@ -71,10 +72,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            SabrZenTheme(
+            AeroDeenTheme(
                 themeMode = uiState.settings.themeMode
             ) {
-                SabrZenAppRoot(
+                AeroDeenAppRoot(
                     viewModel = viewModel,
                     uiState = uiState,
                     openPlayerSignal = openPlayerSignal
@@ -92,18 +93,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun consumeOpenPlayerExtra(intent: Intent?): Boolean {
-        val shouldOpen = intent?.getBooleanExtra(QuranAudioService.EXTRA_OPEN_PLAYER, false) == true
+        if (intent == null) return false
+        val shouldOpen = intent.getBooleanExtra(QuranAudioService.EXTRA_OPEN_PLAYER, false)
         if (shouldOpen) {
-            intent?.removeExtra(QuranAudioService.EXTRA_OPEN_PLAYER)
+            intent.removeExtra(QuranAudioService.EXTRA_OPEN_PLAYER)
         }
         return shouldOpen
     }
 }
 
 @Composable
-fun SabrZenAppRoot(
-    viewModel: SabrZenViewModel,
-    uiState: SabrZenUiState,
+fun AeroDeenAppRoot(
+    viewModel: AeroDeenViewModel,
+    uiState: AeroDeenUiState,
     skipSplashForTest: Boolean = false,
     openPlayerSignal: Int = 0
 ) {
@@ -134,8 +136,8 @@ fun SabrZenAppRoot(
 
 @Composable
 private fun MainNavigationShell(
-    viewModel: SabrZenViewModel,
-    uiState: SabrZenUiState,
+    viewModel: AeroDeenViewModel,
+    uiState: AeroDeenUiState,
     openPlayerSignal: Int = 0
 ) {
     var currentTab by rememberSaveable { mutableStateOf("home") }
@@ -222,11 +224,11 @@ private fun MainNavigationShell(
     val settingsLabel = stringResource(R.string.nav_settings)
     val navItems = remember(homeLabel, quranLabel, qiblaLabel, toolsLabel, settingsLabel) {
         listOf(
-            SabrZenNavItem("home", homeLabel, SabrZenIcons.Home, "nav_home"),
-            SabrZenNavItem("quran", quranLabel, SabrZenIcons.Quran, "nav_quran"),
-            SabrZenNavItem("qibla", qiblaLabel, SabrZenIcons.Qibla, "nav_qibla"),
-            SabrZenNavItem("tools", toolsLabel, SabrZenIcons.Tools, "nav_tools"),
-            SabrZenNavItem("settings", settingsLabel, SabrZenIcons.Settings, "nav_settings")
+            AeroDeenNavItem("home", homeLabel, AeroDeenIcons.Home, "nav_home"),
+            AeroDeenNavItem("quran", quranLabel, AeroDeenIcons.Quran, "nav_quran"),
+            AeroDeenNavItem("qibla", qiblaLabel, AeroDeenIcons.Qibla, "nav_qibla"),
+            AeroDeenNavItem("tools", toolsLabel, AeroDeenIcons.Tools, "nav_tools"),
+            AeroDeenNavItem("settings", settingsLabel, AeroDeenIcons.Settings, "nav_settings")
         )
     }
 
@@ -266,6 +268,7 @@ private fun MainNavigationShell(
                         when (tab) {
                             "home" -> HomeScreen(
                                 uiState = uiState,
+                                clockStateFlow = viewModel.clockState,
                                 onNavigateTab = { currentTab = it },
                                 onTogglePrayer = { viewModel.togglePrayerChecked(it) },
                                 onToggleTheme = {
@@ -353,7 +356,7 @@ private fun MainNavigationShell(
 
         if (isExpandedWidth) {
             Row(modifier = Modifier.fillMaxSize()) {
-                SabrZenNavigationRail(
+                AeroDeenNavigationRail(
                     items = navItems,
                     selectedRoute = selectedNavRoute,
                     onSelect = {
@@ -392,7 +395,7 @@ private fun MainNavigationShell(
                                 viewModel.stopRecitation()
                             }
                         )
-                        SabrZenBottomBar(
+                        AeroDeenBottomBar(
                             items = navItems,
                             selectedRoute = selectedNavRoute,
                             onSelect = {
@@ -419,7 +422,7 @@ private fun MainNavigationShell(
 
 @Composable
 private fun QuranMiniPlayerSlot(
-    viewModel: SabrZenViewModel,
+    viewModel: AeroDeenViewModel,
     onExpand: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -439,7 +442,7 @@ private fun QuranMiniPlayerSlot(
 @Composable
 private fun QuranFullPlayerSlot(
     visible: Boolean,
-    viewModel: SabrZenViewModel,
+    viewModel: AeroDeenViewModel,
     surahs: List<Surah>,
     settings: UserSettings,
     onDismiss: () -> Unit

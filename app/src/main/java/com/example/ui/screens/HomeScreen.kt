@@ -24,16 +24,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.data.SabrZenUiState
+import com.example.data.ClockTickState
+import com.example.data.AeroDeenUiState
 import com.example.data.DateFormatOption
 import com.example.data.IslamicData
 import com.example.data.PrayerCalculator
 import com.example.data.PrayerScheduleDayState
 import com.example.data.PrayerTimeSource
 import com.example.ui.designsystem.*
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
+import kotlinx.coroutines.flow.StateFlow
 import java.util.Calendar
 import kotlin.math.roundToInt
 
@@ -47,10 +50,11 @@ private val PRAYER_ARABIC_NAMES = mapOf(
 
 @Composable
 fun HomeScreen(
-    uiState: SabrZenUiState,
+    uiState: AeroDeenUiState,
     onNavigateTab: (String) -> Unit,
     onTogglePrayer: (String) -> Unit,
     onToggleTheme: () -> Unit,
+    clockStateFlow: StateFlow<ClockTickState>? = null,
     onOpenPrayerSettings: () -> Unit = { onNavigateTab("settings") },
     onRefreshPrayerTimes: () -> Unit = {},
     scheduleDayState: PrayerScheduleDayState? = null,
@@ -58,7 +62,7 @@ fun HomeScreen(
     onRefreshScheduleDay: (Int) -> Unit = {},
     surahCount: Int = IslamicData.sampleSurahs.size
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var showFullScheduleDialog by remember { mutableStateOf(false) }
 
     val dayOfYear = remember(uiState.gregorianDateText) {
@@ -92,11 +96,11 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    SabrZenLogoMark(modifier = Modifier.size(28.dp), strokeWidthDp = 1.8f)
+                    AeroDeenLogoMark(modifier = Modifier.size(28.dp), strokeWidthDp = 1.8f)
                     Column {
                         Text(
                             text = "AERODEEN",
-                            style = SabrZenTypography.dotLabel.copy(
+                            style = AeroDeenTypography.dotLabel.copy(
                                 fontSize = 14.sp,
                                 letterSpacing = 2.sp
                             ),
@@ -131,7 +135,7 @@ fun HomeScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (tokens.isDark) SabrZenIcons.Light else SabrZenIcons.Dark,
+                            imageVector = if (tokens.isDark) AeroDeenIcons.Light else AeroDeenIcons.Dark,
                             contentDescription = "Toggle theme",
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
@@ -142,32 +146,17 @@ fun HomeScreen(
         }
 
         item {
-            SabrZenCard(
+            AeroDeenCard(
                 cornerRadius = 20.dp,
                 contentPadding = PaddingValues(20.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = uiState.currentTimeText,
-                        style = SabrZenTypography.dotClockLarge,
-                        color = MaterialTheme.colorScheme.onBackground
+                LiveClockReadout(
+                    clockStateFlow = clockStateFlow,
+                    fallback = ClockTickState(
+                        nextPrayerCountdown = uiState.nextPrayer.countdown,
+                        nextPrayerProgressFraction = uiState.nextPrayer.progressFraction
                     )
-                    Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                        Text(
-                            text = ":${uiState.currentSecondsText}",
-                            style = SabrZenTypography.monoLarge.copy(fontSize = 18.sp),
-                            color = tokens.signalRed
-                        )
-                        Text(
-                            text = uiState.currentPeriodText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = tokens.textMuted
-                        )
-                    }
-                }
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
                 DotMatrixDivider()
@@ -215,7 +204,7 @@ fun HomeScreen(
         }
 
         item {
-            SabrZenCard(
+            AeroDeenCard(
                 highlighted = true,
                 onClick = { showFullScheduleDialog = true },
                 cornerRadius = 20.dp,
@@ -248,7 +237,7 @@ fun HomeScreen(
                         }
                         Text(
                             text = nextHeader,
-                            style = SabrZenTypography.dotLabel,
+                            style = AeroDeenTypography.dotLabel,
                             color = tokens.textMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -257,37 +246,23 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = uiState.nextPrayer.time,
-                        style = SabrZenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
+                        style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onBackground
                     )
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Text(
-                        text = "-${uiState.nextPrayer.countdown}",
-                        style = SabrZenTypography.dotDisplayMedium.copy(fontSize = 36.sp),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "ALL TIMES →",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = tokens.signalRed
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-                DotMatrixProgressBar(progress = uiState.nextPrayer.progressFraction, segments = 22)
+                NextPrayerCountdownReadout(
+                    clockStateFlow = clockStateFlow,
+                    fallbackCountdown = uiState.nextPrayer.countdown,
+                    fallbackProgress = uiState.nextPrayer.progressFraction
+                )
             }
         }
 
         item {
-            SabrZenCard(
+            AeroDeenCard(
                 cornerRadius = 18.dp,
                 contentPadding = PaddingValues(16.dp)
             ) {
@@ -298,7 +273,7 @@ fun HomeScreen(
                 ) {
                     Text(
                         text = "01 // PRAYER MATRIX",
-                        style = SabrZenTypography.dotLabel,
+                        style = AeroDeenTypography.dotLabel,
                         color = tokens.textMuted,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
@@ -423,7 +398,7 @@ fun HomeScreen(
                             )
                         } else {
                             Icon(
-                                imageVector = SabrZenIcons.Refresh,
+                                imageVector = AeroDeenIcons.Refresh,
                                 contentDescription = stringResource(R.string.prayer_refresh_desc),
                                 tint = if (uiState.settings.hasCoordinates) tokens.textMuted else tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
@@ -435,7 +410,7 @@ fun HomeScreen(
         }
 
         item {
-            SabrZenCard(
+            AeroDeenCard(
                 onClick = { onNavigateTab("tracker") },
                 cornerRadius = 18.dp,
                 contentPadding = PaddingValues(16.dp),
@@ -449,7 +424,7 @@ fun HomeScreen(
                     Column {
                         Text(
                             text = "02 // WORSHIP LOG",
-                            style = SabrZenTypography.dotLabel,
+                            style = AeroDeenTypography.dotLabel,
                             color = tokens.textMuted
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -473,7 +448,7 @@ fun HomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "03 // QUICK ACCESS",
-                    style = SabrZenTypography.dotLabel,
+                    style = AeroDeenTypography.dotLabel,
                     color = tokens.textMuted
                 )
 
@@ -485,7 +460,7 @@ fun HomeScreen(
                         index = "01",
                         title = "Al-Quran",
                         subtitle = "$surahCount Surahs",
-                        icon = SabrZenIcons.Quran,
+                        icon = AeroDeenIcons.Quran,
                         modifier = Modifier.weight(1.15f),
                         testTag = "tile_quran",
                         onClick = { onNavigateTab("quran") }
@@ -499,7 +474,7 @@ fun HomeScreen(
                         } else {
                             "Compass"
                         },
-                        icon = SabrZenIcons.Qibla,
+                        icon = AeroDeenIcons.Qibla,
                         accentDot = true,
                         modifier = Modifier.weight(0.85f),
                         testTag = "tile_qibla",
@@ -515,7 +490,7 @@ fun HomeScreen(
                         index = "03",
                         title = "Tasbeeh",
                         subtitle = "${uiState.tasbeehCount}/${uiState.tasbeehTarget}",
-                        icon = SabrZenIcons.Tasbeeh,
+                        icon = AeroDeenIcons.Tasbeeh,
                         modifier = Modifier.weight(0.9f),
                         testTag = "tile_tasbeeh",
                         onClick = { onNavigateTab("tasbeeh") }
@@ -524,7 +499,7 @@ fun HomeScreen(
                         index = "04",
                         title = "Daily Duas",
                         subtitle = "${IslamicData.sampleDuas.size} Supplications",
-                        icon = SabrZenIcons.Dua,
+                        icon = AeroDeenIcons.Dua,
                         modifier = Modifier.weight(1.1f),
                         testTag = "tile_duas",
                         onClick = { onNavigateTab("duas") }
@@ -539,7 +514,7 @@ fun HomeScreen(
                         index = "05",
                         title = "Hadith",
                         subtitle = "6 Books",
-                        icon = SabrZenIcons.Hadith,
+                        icon = AeroDeenIcons.Hadith,
                         modifier = Modifier.weight(1f),
                         testTag = "tile_hadith",
                         onClick = { onNavigateTab("hadith") }
@@ -548,7 +523,7 @@ fun HomeScreen(
                         index = "06",
                         title = "99 Names",
                         subtitle = "Asma ul Husna",
-                        icon = SabrZenIcons.Names,
+                        icon = AeroDeenIcons.Names,
                         modifier = Modifier.weight(1f),
                         testTag = "tile_names",
                         onClick = { onNavigateTab("names") }
@@ -563,7 +538,7 @@ fun HomeScreen(
                         index = "07",
                         title = "Tracker",
                         subtitle = "5 Daily",
-                        icon = SabrZenIcons.Tracker,
+                        icon = AeroDeenIcons.Tracker,
                         modifier = Modifier.weight(1f),
                         testTag = "tile_tracker",
                         onClick = { onNavigateTab("tracker") }
@@ -572,7 +547,7 @@ fun HomeScreen(
                         index = "08",
                         title = "Zakat",
                         subtitle = "2.5% Calc",
-                        icon = SabrZenIcons.Zakat,
+                        icon = AeroDeenIcons.Zakat,
                         modifier = Modifier.weight(1f),
                         testTag = "tile_zakat",
                         onClick = { onNavigateTab("calculator") }
@@ -583,7 +558,7 @@ fun HomeScreen(
 
         item {
             val (ayah, surah) = featuredAyah
-            SabrZenCard(
+            AeroDeenCard(
                 onClick = { onNavigateTab("quran") },
                 cornerRadius = 18.dp
             ) {
@@ -594,7 +569,7 @@ fun HomeScreen(
                 ) {
                     Text(
                         text = "04 // AYAH OF THE DAY",
-                        style = SabrZenTypography.dotLabel,
+                        style = AeroDeenTypography.dotLabel,
                         color = tokens.textMuted
                     )
                     DotMatrixBadge(text = "${surah.englishName} ${surah.number}:${ayah.numberInSurah}")
@@ -602,7 +577,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = ayah.text,
-                    style = SabrZenTypography.arabicAyahStyle(24),
+                    style = AeroDeenTypography.arabicAyahStyle(24),
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.End,
                     modifier = Modifier.fillMaxWidth()
@@ -617,7 +592,7 @@ fun HomeScreen(
         }
 
         item {
-            SabrZenCard(
+            AeroDeenCard(
                 onClick = { onNavigateTab("hadith") },
                 cornerRadius = 18.dp
             ) {
@@ -628,7 +603,7 @@ fun HomeScreen(
                 ) {
                     Text(
                         text = "05 // DAILY HADITH",
-                        style = SabrZenTypography.dotLabel,
+                        style = AeroDeenTypography.dotLabel,
                         color = tokens.textMuted
                     )
                     DotMatrixBadge(text = featuredHadith.collection)
@@ -700,7 +675,7 @@ private fun PrayerMatrixCell(
     modifier: Modifier = Modifier,
     isCurrent: Boolean = false
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val compactTime = time.replace(" AM", "a").replace(" PM", "p")
     Column(
         modifier = modifier
@@ -747,7 +722,7 @@ private fun PrayerMatrixCell(
         )
         Text(
             text = compactTime,
-            style = SabrZenTypography.monoTabular.copy(fontSize = 11.sp),
+            style = AeroDeenTypography.monoTabular.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1
         )
@@ -765,8 +740,8 @@ private fun BentoToolTile(
     testTag: String? = null,
     onClick: () -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
-    SabrZenCard(
+    val tokens = AeroDeenThemeTokens.colors
+    AeroDeenCard(
         modifier = modifier.let { if (testTag != null) it.testTag(testTag) else it },
         onClick = onClick,
         cornerRadius = 16.dp,
@@ -779,7 +754,7 @@ private fun BentoToolTile(
         ) {
             Text(
                 text = index,
-                style = SabrZenTypography.monoTabular.copy(fontSize = 11.sp),
+                style = AeroDeenTypography.monoTabular.copy(fontSize = 11.sp),
                 color = if (accentDot) tokens.signalRed else tokens.textMuted
             )
             Icon(
@@ -806,3 +781,67 @@ private fun BentoToolTile(
         )
     }
 }
+
+@Composable
+private fun LiveClockReadout(
+    clockStateFlow: StateFlow<ClockTickState>?,
+    fallback: ClockTickState
+) {
+    val tokens = AeroDeenThemeTokens.colors
+    val clockState = clockStateFlow?.collectAsStateWithLifecycle()?.value ?: fallback
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = clockState.currentTimeText,
+            style = AeroDeenTypography.dotClockLarge,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Column(modifier = Modifier.padding(bottom = 8.dp)) {
+            Text(
+                text = ":${clockState.currentSecondsText}",
+                style = AeroDeenTypography.monoLarge.copy(fontSize = 18.sp),
+                color = tokens.signalRed
+            )
+            Text(
+                text = clockState.currentPeriodText,
+                style = MaterialTheme.typography.labelMedium,
+                color = tokens.textMuted
+            )
+        }
+    }
+}
+
+@Composable
+private fun NextPrayerCountdownReadout(
+    clockStateFlow: StateFlow<ClockTickState>?,
+    fallbackCountdown: String,
+    fallbackProgress: Float
+) {
+    val tokens = AeroDeenThemeTokens.colors
+    val clockState = clockStateFlow?.collectAsStateWithLifecycle()?.value
+    val countdown = clockState?.nextPrayerCountdown ?: fallbackCountdown
+    val progress = clockState?.nextPrayerProgressFraction ?: fallbackProgress
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        Text(
+            text = "-$countdown",
+            style = AeroDeenTypography.dotDisplayMedium.copy(fontSize = 36.sp),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Text(
+            text = "ALL TIMES →",
+            style = MaterialTheme.typography.labelMedium,
+            color = tokens.signalRed
+        )
+    }
+
+    Spacer(modifier = Modifier.height(14.dp))
+    DotMatrixProgressBar(progress = progress, segments = 22)
+}
+

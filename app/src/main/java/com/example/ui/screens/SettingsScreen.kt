@@ -31,18 +31,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.data.SabrZenUiState
+import com.example.data.AeroDeenUiState
 import com.example.data.UserSettings
-import com.example.ui.designsystem.SabrZenCard
-import com.example.ui.designsystem.SabrZenIcons
-import com.example.ui.designsystem.SabrZenTopBar
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.designsystem.AeroDeenCard
+import com.example.ui.designsystem.AeroDeenIcons
+import com.example.ui.designsystem.AeroDeenTopBar
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
 import kotlinx.coroutines.delay
 
 @Composable
 fun SettingsScreen(
-    uiState: SabrZenUiState,
+    uiState: AeroDeenUiState,
     onUpdateSettings: (UserSettings) -> Unit,
     onReplayOnboarding: () -> Unit,
     initialCategory: SettingsCategory? = null,
@@ -68,7 +68,7 @@ fun SettingsScreen(
             .background(MaterialTheme.colorScheme.background)
             .testTag("settings_screen")
     ) {
-        SabrZenTopBar(
+        AeroDeenTopBar(
             title = selectedCategory?.title ?: "Settings",
             subtitle = selectedCategory?.let { "SETTINGS // ${it.indexLabel}" }
                 ?: "AERODEEN // CATEGORIES",
@@ -135,7 +135,7 @@ fun SettingsScreen(
 private fun SettingsCategoryList(
     onSelectCategory: (SettingsCategory) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val categories = remember { SettingsCategory.entries }
     LazyColumn(
         modifier = Modifier
@@ -147,7 +147,7 @@ private fun SettingsCategoryList(
         item(key = "settings_module_banner") {
             Text(
                 text = "${categories.size.toString().padStart(2, '0')} // CATEGORIES",
-                style = SabrZenTypography.dotLabel,
+                style = AeroDeenTypography.dotLabel,
                 color = tokens.textMuted,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
             )
@@ -198,8 +198,8 @@ private fun SettingsCategoryCard(
     category: SettingsCategory,
     onClick: () -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
-    SabrZenCard(
+    val tokens = AeroDeenThemeTokens.colors
+    AeroDeenCard(
         onClick = onClick,
         cornerRadius = 18.dp,
         contentPadding = PaddingValues(16.dp),
@@ -232,7 +232,7 @@ private fun SettingsCategoryCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = category.indexLabel,
-                    style = SabrZenTypography.dotLabel,
+                    style = AeroDeenTypography.dotLabel,
                     color = tokens.signalRed
                 )
                 Spacer(modifier = Modifier.height(2.dp))
@@ -262,7 +262,7 @@ private fun SettingsCategoryCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = SabrZenIcons.ChevronRight,
+                    imageVector = AeroDeenIcons.ChevronRight,
                     contentDescription = "Open ${category.title}",
                     tint = tokens.textMuted,
                     modifier = Modifier.size(18.dp)

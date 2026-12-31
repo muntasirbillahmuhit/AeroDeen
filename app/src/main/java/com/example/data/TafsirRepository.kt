@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import retrofit2.HttpException
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -202,6 +203,20 @@ class TafsirRepository {
             )
         } catch (e: CancellationException) {
             throw e
+        } catch (e: HttpException) {
+            if (e.code() == 404) {
+                unavailableCache.add(cacheKey)
+                return@withContext AyahTafsirState(
+                    surahNumber = surahNumber,
+                    ayahNumberInSurah = ayahInSurah,
+                    selectedSource = source,
+                    tafsirText = "",
+                    isLoading = false,
+                    isOffline = false,
+                    isUnavailable = true
+                )
+            }
+            // Non-404 HTTP error; allow retry instead of marking permanently unavailable.
         } catch (_: Exception) {
             // Transient or network error; allow retry instead of marking unavailable.
         }

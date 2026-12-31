@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.example.data.*
 import com.example.ui.designsystem.*
 import com.example.ui.theme.AmiriFontFamily
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
 import com.example.ui.theme.findActivity
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -76,7 +76,7 @@ fun QuranScreen(
     lastPlayedBookmark: PlaybackBookmark? = null,
     onResumeLastPlayed: () -> Unit = {}
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var searchQuery by remember { mutableStateOf("") }
     var selectedSurahNumber by remember { mutableStateOf<Int?>(null) }
     var pendingJumpAyah by remember { mutableStateOf<Int?>(null) }
@@ -187,7 +187,7 @@ fun QuranScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .testTag("surah_detail_screen")
         ) {
-            SabrZenTopBar(
+            AeroDeenTopBar(
                 title = surah.englishName,
                 subtitle = "SURAH ${surah.number} // ${surah.revelationType}",
                 onBackClick = { selectedSurahNumber = null },
@@ -203,7 +203,7 @@ fun QuranScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = SabrZenIcons.Search,
+                                imageVector = AeroDeenIcons.Search,
                                 contentDescription = "Jump to Ayah",
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.size(20.dp)
@@ -218,7 +218,7 @@ fun QuranScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = SabrZenIcons.Tune,
+                                imageVector = AeroDeenIcons.Tune,
                                 contentDescription = "Toggle transliteration",
                                 tint = if (showTranslit) tokens.signalRed else tokens.textMuted,
                                 modifier = Modifier.size(20.dp)
@@ -237,7 +237,7 @@ fun QuranScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 item {
-                    SabrZenCard(
+                    AeroDeenCard(
                         highlighted = true,
                         cornerRadius = 20.dp
                     ) {
@@ -248,7 +248,7 @@ fun QuranScreen(
                         ) {
                             Text(
                                 text = surah.name,
-                                style = SabrZenTypography.arabicAyahStyle(34, settings.quranScript),
+                                style = AeroDeenTypography.arabicAyahStyle(34, settings.quranScript),
                                 color = MaterialTheme.colorScheme.onBackground,
                                 textAlign = TextAlign.Center
                             )
@@ -263,7 +263,7 @@ fun QuranScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                                    style = SabrZenTypography.arabicAyahStyle(24, settings.quranScript),
+                                    style = AeroDeenTypography.arabicAyahStyle(24, settings.quranScript),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     textAlign = TextAlign.Center
                                 )
@@ -278,7 +278,7 @@ fun QuranScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                SabrZenButton(
+                                AeroDeenButton(
                                     text = when {
                                         isThisSurahLoaded && recitationState.isPlaying -> "Pause Surah"
                                         isThisSurahLoaded -> "Resume"
@@ -288,11 +288,11 @@ fun QuranScreen(
                                         if (isThisSurahLoaded) onTogglePlayPause()
                                         else onPlaySurah(surah.number, 1)
                                     },
-                                    style = SabrZenButtonStyle.ACCENT_RED,
+                                    style = AeroDeenButtonStyle.ACCENT_RED,
                                     leadingIcon = if (isThisSurahLoaded && recitationState.isPlaying) {
-                                        SabrZenIcons.Pause
+                                        AeroDeenIcons.Pause
                                     } else {
-                                        SabrZenIcons.Play
+                                        AeroDeenIcons.Play
                                     },
                                     modifier = Modifier.weight(1f),
                                     testTag = "surah_detail_play_button"
@@ -312,7 +312,7 @@ fun QuranScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = SabrZenIcons.Reciter,
+                                            imageVector = AeroDeenIcons.Reciter,
                                             contentDescription = "Select Reciter",
                                             tint = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.size(20.dp)
@@ -364,7 +364,7 @@ fun QuranScreen(
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Icon(
-                                            imageVector = SabrZenIcons.Description,
+                                            imageVector = AeroDeenIcons.Description,
                                             contentDescription = null,
                                             tint = tokens.signalRed,
                                             modifier = Modifier.size(16.dp)
@@ -376,7 +376,7 @@ fun QuranScreen(
                                             ) {
                                                 Text(
                                                     text = "TAFSIR SOURCE",
-                                                    style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                                                    style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                                                     color = tokens.textMuted
                                                 )
                                                 Box(
@@ -387,7 +387,7 @@ fun QuranScreen(
                                                 ) {
                                                     Text(
                                                         text = tafsirState.selectedSource.language.uppercase(),
-                                                        style = SabrZenTypography.dotLabel.copy(fontSize = 7.sp),
+                                                        style = AeroDeenTypography.dotLabel.copy(fontSize = 7.sp),
                                                         color = tokens.signalRed
                                                     )
                                                 }
@@ -407,11 +407,11 @@ fun QuranScreen(
                                     ) {
                                         Text(
                                             text = "CHANGE",
-                                            style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                                            style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                                             color = tokens.signalRed
                                         )
                                         Icon(
-                                            imageVector = SabrZenIcons.ChevronDown,
+                                            imageVector = AeroDeenIcons.ChevronDown,
                                             contentDescription = "Change Tafsir Source",
                                             tint = tokens.signalRed,
                                             modifier = Modifier.size(14.dp)
@@ -433,7 +433,7 @@ fun QuranScreen(
                                         } else {
                                             "PAUSED • AYAH ${recitationState.currentAyahInSurah}/${surah.numberOfAyahs}"
                                         },
-                                        style = SabrZenTypography.dotLabel,
+                                        style = AeroDeenTypography.dotLabel,
                                         color = if (recitationState.isPlaying) tokens.signalRed else tokens.textMuted
                                     )
                                     Box(
@@ -446,7 +446,7 @@ fun QuranScreen(
                                     ) {
                                         Text(
                                             text = "OPEN FULL PLAYER ▲",
-                                            style = SabrZenTypography.dotLabel,
+                                            style = AeroDeenTypography.dotLabel,
                                             color = tokens.signalRed
                                         )
                                     }
@@ -463,7 +463,7 @@ fun QuranScreen(
                     val isPlayingThisAyah = isThisSurahLoaded &&
                         recitationState.currentAyahInSurah == ayah.numberInSurah
 
-                    SabrZenCard(
+                    AeroDeenCard(
                         accentBorder = isPlayingThisAyah || isBookmarked,
                         containerColor = if (isPlayingThisAyah) {
                             tokens.signalRedContainer.copy(alpha = 0.42f)
@@ -513,7 +513,7 @@ fun QuranScreen(
                                     .testTag("bookmark_ayah_${ayah.numberInSurah}")
                             ) {
                                 Icon(
-                                    imageVector = if (isBookmarked) SabrZenIcons.BookmarkFilled else SabrZenIcons.BookmarkOutline,
+                                    imageVector = if (isBookmarked) AeroDeenIcons.BookmarkFilled else AeroDeenIcons.BookmarkOutline,
                                     contentDescription = "Bookmark Ayah",
                                     tint = if (isBookmarked) tokens.signalRed else tokens.textMuted
                                 )
@@ -549,7 +549,7 @@ fun QuranScreen(
 
                         Text(
                             text = styledArabic,
-                            style = SabrZenTypography.arabicAyahStyle(
+                            style = AeroDeenTypography.arabicAyahStyle(
                                 fontSizeSp = settings.fontSize,
                                 scriptStyle = settings.quranScript
                             ),
@@ -665,7 +665,7 @@ fun QuranScreen(
                                 ) {
                                     Text(
                                         text = "SWITCH BOOK",
-                                        style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                                        style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                                         color = tokens.signalRed
                                     )
                                 }
@@ -696,7 +696,7 @@ fun QuranScreen(
                                         )
                                         Text(
                                             text = "AUTHOR: ${tafsirState.selectedSource.author.uppercase()}",
-                                            style = SabrZenTypography.dotLabel.copy(fontSize = 8.sp),
+                                            style = AeroDeenTypography.dotLabel.copy(fontSize = 8.sp),
                                             color = tokens.textMuted
                                         )
                                     }
@@ -708,7 +708,7 @@ fun QuranScreen(
                                     ) {
                                         Text(
                                             text = tafsirState.selectedSource.language.uppercase(),
-                                            style = SabrZenTypography.dotLabel.copy(fontSize = 7.sp),
+                                            style = AeroDeenTypography.dotLabel.copy(fontSize = 7.sp),
                                             color = tokens.signalRed
                                         )
                                     }
@@ -718,7 +718,7 @@ fun QuranScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
 
                                 if (ayahTafsir == null || ayahTafsir.isLoading) {
-                                    SabrZenLoadingIndicator(label = "LOADING ${tafsirState.selectedSource.name.uppercase()}...")
+                                    AeroDeenLoadingIndicator(label = "LOADING ${tafsirState.selectedSource.name.uppercase()}...")
                                 } else if (ayahTafsir.isUnavailable || ayahTafsir.tafsirText.isBlank()) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -726,7 +726,7 @@ fun QuranScreen(
                                         modifier = Modifier.padding(vertical = 4.dp)
                                     ) {
                                         Icon(
-                                            imageVector = SabrZenIcons.Info,
+                                            imageVector = AeroDeenIcons.Info,
                                             contentDescription = null,
                                             tint = tokens.textMuted,
                                             modifier = Modifier.size(16.dp)
@@ -787,7 +787,7 @@ fun QuranScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .testTag("quran_screen")
         ) {
-            SabrZenTopBar(
+            AeroDeenTopBar(
                 title = "Al-Quran",
                 subtitle = "${surahs.size} SURAHS • $formattedAyahCount AYAHS",
                 trailingAction = {
@@ -802,7 +802,7 @@ fun QuranScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = SabrZenIcons.Headphones,
+                                imageVector = AeroDeenIcons.Headphones,
                                 contentDescription = "Open Audio Player",
                                 tint = tokens.signalRed,
                                 modifier = Modifier.size(20.dp)
@@ -842,7 +842,7 @@ fun QuranScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = SabrZenIcons.Reciter,
+                                imageVector = AeroDeenIcons.Reciter,
                                 contentDescription = null,
                                 tint = tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
@@ -850,7 +850,7 @@ fun QuranScreen(
                             Column {
                                 Text(
                                     text = "QARI // ${recitationState.selectedReciter.name.uppercase()}",
-                                    style = SabrZenTypography.dotLabel,
+                                    style = AeroDeenTypography.dotLabel,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -864,17 +864,17 @@ fun QuranScreen(
                         }
                         Text(
                             text = "CHANGE",
-                            style = SabrZenTypography.dotLabel,
+                            style = AeroDeenTypography.dotLabel,
                             color = tokens.signalRed
                         )
                     }
                 }
 
-                SabrZenTextField(
+                AeroDeenTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = "Search 114 Surahs by name or number...",
-                    leadingIcon = SabrZenIcons.Search,
+                    leadingIcon = AeroDeenIcons.Search,
                     testTag = "quran_search_input"
                 )
 
@@ -933,14 +933,14 @@ fun QuranScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = SabrZenIcons.BookmarkOutline,
+                                    imageVector = AeroDeenIcons.BookmarkOutline,
                                     contentDescription = null,
                                     tint = tokens.textMuted,
                                     modifier = Modifier.size(36.dp)
                                 )
                                 Text(
                                     text = if (bookmarkedAyahKeys.isEmpty()) "NO SAVED AYAHS YET" else "NO BOOKMARKS MATCH SEARCH",
-                                    style = SabrZenTypography.dotLabel,
+                                    style = AeroDeenTypography.dotLabel,
                                     color = tokens.textMuted
                                 )
                             }
@@ -961,7 +961,7 @@ fun QuranScreen(
                                 } else {
                                     ayah.translation.ifBlank { ayah.bengaliTranslation }
                                 }
-                                SabrZenCard(
+                                AeroDeenCard(
                                     onClick = {
                                         pendingJumpAyah = ayah.numberInSurah
                                         selectedSurahNumber = surah.number
@@ -1000,7 +1000,7 @@ fun QuranScreen(
                                                     .testTag("bookmark_play_${surah.number}_${ayah.numberInSurah}")
                                             ) {
                                                 Icon(
-                                                    imageVector = SabrZenIcons.Play,
+                                                    imageVector = AeroDeenIcons.Play,
                                                     contentDescription = "Play ${surah.englishName} Ayah ${ayah.numberInSurah}",
                                                     tint = MaterialTheme.colorScheme.onBackground,
                                                     modifier = Modifier.size(18.dp)
@@ -1013,7 +1013,7 @@ fun QuranScreen(
                                                     .testTag("bookmark_remove_${surah.number}_${ayah.numberInSurah}")
                                             ) {
                                                 Icon(
-                                                    imageVector = SabrZenIcons.BookmarkFilled,
+                                                    imageVector = AeroDeenIcons.BookmarkFilled,
                                                     contentDescription = "Remove bookmark",
                                                     tint = tokens.signalRed,
                                                     modifier = Modifier.size(18.dp)
@@ -1024,7 +1024,7 @@ fun QuranScreen(
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
                                         text = ayah.text,
-                                        style = SabrZenTypography.arabicAyahStyle(
+                                        style = AeroDeenTypography.arabicAyahStyle(
                                             fontSizeSp = settings.fontSize.coerceIn(20, 28),
                                             scriptStyle = settings.quranScript
                                         ),
@@ -1060,14 +1060,14 @@ fun QuranScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = SabrZenIcons.Quran,
+                                imageVector = AeroDeenIcons.Quran,
                                 contentDescription = null,
                                 tint = tokens.textMuted,
                                 modifier = Modifier.size(36.dp)
                             )
                             Text(
                                 text = "NO SURAHS MATCH FILTER",
-                                style = SabrZenTypography.dotLabel,
+                                style = AeroDeenTypography.dotLabel,
                                 color = tokens.textMuted
                             )
                         }
@@ -1084,7 +1084,7 @@ fun QuranScreen(
                                 val isResumeActivePlaying = recitationState.currentSurahNumber == resumeSurah.number &&
                                     recitationState.currentAyahInSurah == lastPlayedBookmark.ayahInSurah &&
                                     recitationState.isPlaying
-                                SabrZenCard(
+                                AeroDeenCard(
                                     highlighted = true,
                                     accentBorder = true,
                                     onClick = {
@@ -1116,7 +1116,7 @@ fun QuranScreen(
                                                 )
                                                 Text(
                                                     text = "RESUME // LAST PLAYED",
-                                                    style = SabrZenTypography.dotLabel.copy(fontSize = 9.sp),
+                                                    style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
                                                     color = tokens.signalRed
                                                 )
                                             }
@@ -1166,7 +1166,7 @@ fun QuranScreen(
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(
-                                                    imageVector = if (isResumeActivePlaying) SabrZenIcons.Pause else SabrZenIcons.Play,
+                                                    imageVector = if (isResumeActivePlaying) AeroDeenIcons.Pause else AeroDeenIcons.Play,
                                                     contentDescription = if (isResumeActivePlaying) "Pause recitation" else "Resume recitation",
                                                     tint = MaterialTheme.colorScheme.onSecondary,
                                                     modifier = Modifier.size(18.dp)
@@ -1181,7 +1181,7 @@ fun QuranScreen(
                             val isActiveSurah = recitationState.currentSurahNumber == surah.number
                             val dlState = downloadStates[surah.number]
 
-                            SabrZenCard(
+                            AeroDeenCard(
                                 onClick = { selectedSurahNumber = surah.number },
                                 accentBorder = isActiveSurah,
                                 cornerRadius = 16.dp,
@@ -1215,7 +1215,7 @@ fun QuranScreen(
                                         ) {
                                             Text(
                                                 text = surah.number.toString().padStart(2, '0'),
-                                                style = SabrZenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
+                                                style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
                                                 color = if (isActiveSurah) tokens.signalRed else MaterialTheme.colorScheme.onBackground
                                             )
                                         }
@@ -1285,9 +1285,9 @@ fun QuranScreen(
                                             ) {
                                                 Icon(
                                                     imageVector = if (isActiveSurah && recitationState.isPlaying) {
-                                                        SabrZenIcons.Pause
+                                                        AeroDeenIcons.Pause
                                                     } else {
-                                                        SabrZenIcons.Play
+                                                        AeroDeenIcons.Play
                                                     },
                                                     contentDescription = "Play ${surah.englishName}",
                                                     tint = if (isActiveSurah) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onBackground,
@@ -1324,7 +1324,7 @@ fun FilterChipItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Box(
         modifier = Modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)

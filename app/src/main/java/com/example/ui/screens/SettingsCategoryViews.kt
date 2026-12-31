@@ -36,8 +36,8 @@ import com.example.alerts.AdhanAlertStyle
 import com.example.alerts.PrayerAlarmScheduler
 import com.example.data.*
 import com.example.ui.designsystem.*
-import com.example.ui.theme.SabrZenThemeTokens
-import com.example.ui.theme.SabrZenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
+import com.example.ui.theme.AeroDeenTypography
 
 enum class SettingsCategory(
     val id: String,
@@ -51,35 +51,35 @@ enum class SettingsCategory(
         indexLabel = "01",
         title = "Appearance",
         description = "Theme mode & greeting display",
-        icon = SabrZenIcons.Palette
+        icon = AeroDeenIcons.Palette
     ),
     PRAYER_CALCULATION(
         id = "prayer_calculation",
         indexLabel = "02",
         title = "Prayer Calculation",
         description = "Calculation method, madhab, exact alarms & Adhan styles",
-        icon = SabrZenIcons.Clock
+        icon = AeroDeenIcons.Clock
     ),
     QURAN(
         id = "quran",
         indexLabel = "03",
         title = "Quran Preferences",
-        description = "Script style, Arabic size, translation & tajweed",
-        icon = SabrZenIcons.Quran
+        description = "Script style, Arabic size, translation & marks",
+        icon = AeroDeenIcons.Quran
     ),
     LANGUAGE_REGION(
         id = "language",
         indexLabel = "04",
         title = "Language & Region",
         description = "App language, Arabic labels, date & time format",
-        icon = SabrZenIcons.Language
+        icon = AeroDeenIcons.Language
     ),
     ABOUT(
         id = "about",
         indexLabel = "05",
         title = "About AeroDeen",
         description = "Version, app info, terms & onboarding",
-        icon = SabrZenIcons.Info
+        icon = AeroDeenIcons.Info
     )
 }
 
@@ -97,14 +97,14 @@ private fun applyTranslationSelection(settings: UserSettings, key: String): User
 
 @Composable
 internal fun CategoryIntroHeader(category: SettingsCategory) {
-    val tokens = SabrZenThemeTokens.colors
-    SabrZenCard(
+    val tokens = AeroDeenThemeTokens.colors
+    AeroDeenCard(
         cornerRadius = 18.dp,
         contentPadding = PaddingValues(16.dp)
     ) {
         Text(
             text = "SECTION // ${category.indexLabel}",
-            style = SabrZenTypography.dotLabel,
+            style = AeroDeenTypography.dotLabel,
             color = tokens.signalRed
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -161,7 +161,7 @@ internal fun AppearanceCategoryContent(
         item { CategoryIntroHeader(SettingsCategory.APPEARANCE) }
 
         item {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SectionMicroLabel("THEME MODE")
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -184,7 +184,7 @@ internal fun AppearanceCategoryContent(
         }
 
         item {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SectionMicroLabel("APP DISPLAY PREFERENCES")
                 Spacer(modifier = Modifier.height(10.dp))
                 SettingsInlineInputRow(
@@ -204,7 +204,7 @@ internal fun PrayerCalculationCategoryContent(
     settings: UserSettings,
     onUpdateSettings: (UserSettings) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var showMethodPicker by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -218,7 +218,7 @@ internal fun PrayerCalculationCategoryContent(
 
         item(key = "prayer_calculation_card") {
             val methodSpec = PrayerCalculator.resolveCalculationMethod(settings.calculationMethod)
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SettingsActionRow(
                     label = "PRAYER CALCULATION METHOD",
                     value = methodSpec.displayName,
@@ -295,7 +295,7 @@ internal fun PrayerCalculationCategoryContent(
 
     if (showMethodPicker) {
         val currentSpec = PrayerCalculator.resolveCalculationMethod(settings.calculationMethod)
-        SabrZenDialog(
+        AeroDeenDialog(
             title = "Calculation Method",
             subtitle = "FAJR & ISHA ANGLES",
             onDismissRequest = { showMethodPicker = false }
@@ -344,7 +344,7 @@ internal fun PrayerCalculationCategoryContent(
                         if (isSelected) {
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
-                                imageVector = SabrZenIcons.Check,
+                                imageVector = AeroDeenIcons.Check,
                                 contentDescription = "Selected",
                                 tint = tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
@@ -362,7 +362,7 @@ internal fun QuranCategoryContent(
     settings: UserSettings,
     onUpdateSettings: (UserSettings) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var showTranslationPicker by remember { mutableStateOf(false) }
     val selectedEdition = remember(settings.selectedTranslationKey) {
         TranslationCatalog.resolveSingle(settings.selectedTranslationKey)
@@ -378,21 +378,23 @@ internal fun QuranCategoryContent(
         item { CategoryIntroHeader(SettingsCategory.QURAN) }
 
         item {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SectionMicroLabel("QURAN SCRIPT SELECTION")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    QuranScriptStyle.entries.forEach { style ->
-                        SettingsPillButton(
-                            label = style.label.uppercase(),
-                            selected = settings.quranScript == style,
-                            onClick = { onUpdateSettings(settings.copy(quranScript = style)) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    QuranScriptStyle.entries
+                        .filter { it != QuranScriptStyle.INDOPAK }
+                        .forEach { style ->
+                            SettingsPillButton(
+                                label = style.label.uppercase(),
+                                selected = settings.quranScript == style,
+                                onClick = { onUpdateSettings(settings.copy(quranScript = style)) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -435,7 +437,7 @@ internal fun QuranCategoryContent(
                 ) {
                     Text(
                         text = sampleText,
-                        style = SabrZenTypography.arabicAyahStyle(
+                        style = AeroDeenTypography.arabicAyahStyle(
                             fontSizeSp = settings.fontSize,
                             scriptStyle = settings.quranScript
                         ),
@@ -448,7 +450,7 @@ internal fun QuranCategoryContent(
         }
 
         item {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SettingsActionRow(
                     label = "TRANSLATION SOURCE",
                     value = selectedEdition.author,
@@ -472,8 +474,8 @@ internal fun QuranCategoryContent(
                 )
                 DotMatrixDivider()
                 SettingsSwitchRow(
-                    title = "Tajweed Display",
-                    subtitle = "Highlight elongation & pause marks in accent color",
+                    title = "Highlight marks",
+                    subtitle = "Color selected vowel, elongation & pause marks",
                     checked = settings.showTajweed,
                     onCheckedChange = { onUpdateSettings(settings.copy(showTajweed = it)) }
                 )
@@ -529,7 +531,7 @@ internal fun LanguageRegionCategoryContent(
         item { CategoryIntroHeader(SettingsCategory.LANGUAGE_REGION) }
 
         item {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SectionMicroLabel("APP LANGUAGE")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
@@ -565,7 +567,7 @@ internal fun LanguageRegionCategoryContent(
         }
 
         item {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SectionMicroLabel("DATE FORMAT")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
@@ -626,7 +628,7 @@ internal fun LanguageRegionCategoryContent(
 internal fun AboutCategoryContent(
     onReplayOnboarding: () -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     var showTermsDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -639,7 +641,7 @@ internal fun AboutCategoryContent(
         item(key = "about_intro") { CategoryIntroHeader(SettingsCategory.ABOUT) }
 
         item(key = "about_info") {
-            SabrZenCard(
+            AeroDeenCard(
                 cornerRadius = 16.dp,
                 contentPadding = PaddingValues(16.dp)
             ) {
@@ -647,7 +649,7 @@ internal fun AboutCategoryContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    SabrZenLogoMark(modifier = Modifier.size(44.dp))
+                    AeroDeenLogoMark(modifier = Modifier.size(44.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "AeroDeen",
@@ -675,7 +677,7 @@ internal fun AboutCategoryContent(
         }
 
         item(key = "about_actions") {
-            SabrZenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
+            AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SettingsActionRow(
                     label = "TERMS & CONDITIONS",
                     value = "View",
@@ -683,11 +685,11 @@ internal fun AboutCategoryContent(
                 )
                 DotMatrixDivider()
                 Spacer(modifier = Modifier.height(10.dp))
-                SabrZenButton(
+                AeroDeenButton(
                     text = "Replay Onboarding",
                     onClick = onReplayOnboarding,
-                    style = SabrZenButtonStyle.OUTLINED,
-                    leadingIcon = SabrZenIcons.Restart,
+                    style = AeroDeenButtonStyle.OUTLINED,
+                    leadingIcon = AeroDeenIcons.Restart,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "replay_onboarding_button"
                 )
@@ -696,7 +698,7 @@ internal fun AboutCategoryContent(
     }
 
     if (showTermsDialog) {
-        SabrZenDialog(
+        AeroDeenDialog(
             title = "Terms & Conditions",
             subtitle = "AERODEEN // USAGE NOTICE",
             onDismissRequest = { showTermsDialog = false }
@@ -712,7 +714,7 @@ internal fun AboutCategoryContent(
 
 @Composable
 private fun AboutMetaRow(label: String, value: String) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -720,7 +722,7 @@ private fun AboutMetaRow(label: String, value: String) {
     ) {
         Text(
             text = label,
-            style = SabrZenTypography.dotLabel,
+            style = AeroDeenTypography.dotLabel,
             color = tokens.textMuted
         )
         Text(
@@ -735,8 +737,8 @@ private fun AboutMetaRow(label: String, value: String) {
 private fun SectionMicroLabel(text: String) {
     Text(
         text = text,
-        style = SabrZenTypography.dotLabel,
-        color = SabrZenThemeTokens.colors.textMuted
+        style = AeroDeenTypography.dotLabel,
+        color = AeroDeenThemeTokens.colors.textMuted
     )
 }
 
@@ -747,7 +749,7 @@ private fun SettingsPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
@@ -783,7 +785,7 @@ private fun SettingsActionRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -800,7 +802,7 @@ private fun SettingsActionRow(
         ) {
             Text(
                 text = label,
-                style = SabrZenTypography.dotLabel,
+                style = AeroDeenTypography.dotLabel,
                 color = tokens.textMuted
             )
             if (!subtitle.isNullOrBlank()) {
@@ -827,7 +829,7 @@ private fun SettingsActionRow(
                 modifier = Modifier.weight(1f, fill = false)
             )
             Icon(
-                imageVector = SabrZenIcons.ChevronRight,
+                imageVector = AeroDeenIcons.ChevronRight,
                 contentDescription = "Open selector",
                 tint = tokens.textMuted,
                 modifier = Modifier.size(18.dp)
@@ -844,7 +846,7 @@ private fun SettingsSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     switchTestTag: String? = null
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -887,7 +889,7 @@ private fun PrayerAlertsSettingsCard(
     settings: UserSettings,
     onUpdateSettings: (UserSettings) -> Unit
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -940,7 +942,7 @@ private fun PrayerAlertsSettingsCard(
         }
     }
 
-    SabrZenCard(
+    AeroDeenCard(
         cornerRadius = 16.dp,
         contentPadding = PaddingValues(16.dp),
         modifier = Modifier.testTag("prayer_alerts_card")
@@ -1001,7 +1003,7 @@ private fun PrayerAlertsSettingsCard(
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
                             text = "ALLOW EXACT ALARMS",
-                            style = SabrZenTypography.dotLabel,
+                            style = AeroDeenTypography.dotLabel,
                             color = tokens.signalRed
                         )
                         Text(
@@ -1011,7 +1013,7 @@ private fun PrayerAlertsSettingsCard(
                         )
                     }
                     Icon(
-                        imageVector = SabrZenIcons.ChevronRight,
+                        imageVector = AeroDeenIcons.ChevronRight,
                         contentDescription = "Open exact alarm permission",
                         tint = tokens.signalRed,
                         modifier = Modifier.size(18.dp)
@@ -1103,7 +1105,7 @@ private fun PrayerAlertsSettingsCard(
                         }
                         if (isSelected) {
                             Icon(
-                                imageVector = SabrZenIcons.Check,
+                                imageVector = AeroDeenIcons.Check,
                                 contentDescription = "Selected",
                                 tint = tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
@@ -1145,7 +1147,7 @@ private fun PrayerAlertsSettingsCard(
             DotMatrixDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
-            SabrZenButton(
+            AeroDeenButton(
                 text = "Preview Alert (${selectedStyle.label})",
                 onClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationGranted) {
@@ -1157,8 +1159,8 @@ private fun PrayerAlertsSettingsCard(
                         else "Allow notifications to preview alerts"
                     }
                 },
-                style = SabrZenButtonStyle.OUTLINED,
-                leadingIcon = SabrZenIcons.Clock,
+                style = AeroDeenButtonStyle.OUTLINED,
+                leadingIcon = AeroDeenIcons.Clock,
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "preview_adhan_alert_button"
             )
@@ -1182,7 +1184,7 @@ private fun SettingsInlineInputRow(
     placeholder: String,
     testTag: String
 ) {
-    val tokens = SabrZenThemeTokens.colors
+    val tokens = AeroDeenThemeTokens.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1192,7 +1194,7 @@ private fun SettingsInlineInputRow(
     ) {
         Text(
             text = label,
-            style = SabrZenTypography.dotLabel,
+            style = AeroDeenTypography.dotLabel,
             color = tokens.textMuted,
             modifier = Modifier.padding(end = 12.dp)
         )

@@ -23,9 +23,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         if (action == ACTION_MARK_PRAYED) {
             val prayerName = intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER_NAME) ?: return
-            val checked = repo.loadPrayerTrackerForToday().toMutableMap()
-            checked[prayerName] = true
-            repo.savePrayerTracker(checked, repo.loadStreak())
+            repo.setPrayerChecked(prayerName, true)
             val notifId = PrayerAlarmScheduler.notificationIdFor(prayerName, isPreReminder = false)
             val manager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             manager?.cancel(notifId)
@@ -39,7 +37,11 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val leadMinutes = intent.getIntExtra(PrayerAlarmScheduler.EXTRA_LEAD_MINUTES, 0)
 
         // Always reschedule upcoming prayer alarms so daily reminders continue seamlessly.
-        PrayerAlarmScheduler.rescheduleAll(appContext, settings)
+        PrayerAlarmScheduler.rescheduleAll(
+            context = appContext,
+            settings = settings,
+            altitudeMeters = repo.loadAltitudeMeters()
+        )
 
         if (!settings.prayerAlertsEnabled) return
         if (!settings.enabledPrayerAlerts.contains(prayerName)) return
@@ -119,7 +121,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_PRAYER_ALARM = "com.example.sabrzen.ACTION_PRAYER_ALARM"
-        const val ACTION_MARK_PRAYED = "com.example.sabrzen.ACTION_MARK_PRAYED"
+        const val ACTION_PRAYER_ALARM = "com.example.aerodeen.ACTION_PRAYER_ALARM"
+        const val ACTION_MARK_PRAYED = "com.example.aerodeen.ACTION_MARK_PRAYED"
     }
 }
