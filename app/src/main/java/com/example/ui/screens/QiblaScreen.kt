@@ -5,10 +5,10 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
 import android.view.Surface
-import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -965,19 +965,12 @@ private fun QiblaCompassDial(
     }
 }
 
-@Suppress("DEPRECATION")
 private fun resolveDisplay(context: Context): Display? {
-    val activity = context.findActivity()
-    if (activity != null) {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            runCatching { activity.display }.getOrNull()
+    val displayManager = context.getSystemService(DisplayManager::class.java)
+    return displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
+        ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { context.findActivity()?.display ?: context.display }.getOrNull()
         } else {
-            activity.windowManager?.defaultDisplay
+            null
         }
-    }
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        runCatching { context.display }.getOrNull()
-    } else {
-        (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay
-    }
 }
