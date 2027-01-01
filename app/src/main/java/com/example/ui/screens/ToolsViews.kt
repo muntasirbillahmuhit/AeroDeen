@@ -87,7 +87,7 @@ fun HadithCollectionView() {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(collections) { col ->
                 FilterChipItem(
-                    label = col.uppercase(),
+                    label = col,
                     selected = selectedCollection == col,
                     onClick = { selectedCollection = col }
                 )
@@ -109,11 +109,11 @@ fun HadithCollectionView() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         DotMatrixBadge(text = hadith.collection)
-                        DotMatrixBadge(text = hadith.grade, accentRed = true)
+                        DotMatrixBadge(text = hadith.grade, accent = true)
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = hadith.chapter.uppercase(),
+                        text = hadith.chapter,
                         style = MaterialTheme.typography.labelSmall,
                         color = tokens.textMuted
                     )
@@ -133,7 +133,7 @@ fun HadithCollectionView() {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "NARRATED BY ${hadith.narrator.uppercase()}",
+                        text = "Narrated by ${hadith.narrator}",
                         style = MaterialTheme.typography.labelSmall,
                         color = tokens.textMuted
                     )
@@ -152,7 +152,7 @@ fun HadithCollectionView() {
                                 Text(
                                     text = hadith.bookReference,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = tokens.signalRed
+                                    color = tokens.accent
                                 )
                             }
                         }
@@ -200,7 +200,7 @@ fun DailyDuasView() {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(categories) { category ->
                 FilterChipItem(
-                    label = category.uppercase(),
+                    label = category,
                     selected = selectedCategory == category,
                     onClick = { selectedCategory = category }
                 )
@@ -232,7 +232,7 @@ fun DailyDuasView() {
                     Text(
                         text = dua.transliteration,
                         style = MaterialTheme.typography.bodySmall,
-                        color = tokens.signalRed
+                        color = tokens.accent
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -244,7 +244,7 @@ fun DailyDuasView() {
                     DotMatrixDivider()
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = dua.reference.uppercase(),
+                        text = dua.reference,
                         style = MaterialTheme.typography.labelSmall,
                         color = tokens.textMuted
                     )
@@ -351,7 +351,7 @@ fun AsmaUlHusnaView() {
     inspectedName?.let { name ->
         AeroDeenDialog(
             title = name.transliteration,
-            subtitle = "NAME ${name.number.toString().padStart(2, '0')} OF 99",
+            subtitle = "Name ${name.number.toString().padStart(2, '0')} of 99",
             onDismissRequest = { inspectedName = null }
         ) {
             Text(
@@ -361,9 +361,9 @@ fun AsmaUlHusnaView() {
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
-                text = name.english.uppercase(),
+                text = name.english,
                 style = MaterialTheme.typography.labelLarge,
-                color = tokens.signalRed,
+                color = tokens.accent,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -414,7 +414,7 @@ fun DigitalTasbeehView(
             items(IslamicData.tasbeehPhrases.size) { index ->
                 val p = IslamicData.tasbeehPhrases[index]
                 FilterChipItem(
-                    label = p.first.uppercase(),
+                    label = p.first,
                     selected = uiState.tasbeehPhraseIndex == index,
                     onClick = { onSelectPhrase(index) }
                 )
@@ -433,9 +433,9 @@ fun DigitalTasbeehView(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = phrase.first.uppercase(),
+                    text = phrase.first,
                     style = MaterialTheme.typography.labelLarge,
-                    color = tokens.signalRed
+                    color = tokens.accent
                 )
                 Text(
                     text = phrase.third,
@@ -446,7 +446,7 @@ fun DigitalTasbeehView(
         }
 
         val borderCol = tokens.borderSubtle
-        val signalRed = tokens.signalRed
+        val accentColor = tokens.accent
         Box(
             modifier = Modifier
                 .size(236.dp)
@@ -469,7 +469,7 @@ fun DigitalTasbeehView(
                     style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
                 )
                 drawArc(
-                    color = signalRed,
+                    color = accentColor,
                     startAngle = -90f,
                     sweepAngle = animatedSweep,
                     useCenter = false,
@@ -480,13 +480,15 @@ fun DigitalTasbeehView(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = "${uiState.tasbeehCount}",
-                    style = AeroDeenTypography.dotClockLarge,
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontFeatureSettings = "tnum"
+                    ),
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.testTag("tasbeeh_count_text")
                 )
                 Text(
-                    text = "TARGET // ${uiState.tasbeehTarget}",
-                    style = AeroDeenTypography.dotLabel,
+                    text = "Target ${uiState.tasbeehTarget}",
+                    style = MaterialTheme.typography.labelMedium,
                     color = tokens.textMuted
                 )
             }
@@ -542,14 +544,14 @@ fun DigitalTasbeehView(
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onIncrement()
                 },
-                style = AeroDeenButtonStyle.ACCENT_RED,
+                style = AeroDeenButtonStyle.ACCENT,
                 modifier = Modifier.weight(1.6f),
                 testTag = "tasbeeh_increment_button"
             )
         }
 
         Text(
-            text = "LIFETIME DHIKR COUNT: ${uiState.tasbeehLifetime}",
+            text = "Lifetime dhikr count: ${uiState.tasbeehLifetime}",
             style = MaterialTheme.typography.labelSmall,
             color = tokens.textMuted
         )
@@ -558,9 +560,10 @@ fun DigitalTasbeehView(
     if (showResetConfirm) {
         AeroDeenDialog(
             title = "Reset Counter?",
-            subtitle = "TASBEEH SESSION",
+            subtitle = "Tasbeeh session",
             onDismissRequest = { showResetConfirm = false },
             confirmText = "Reset",
+            confirmStyle = AeroDeenButtonStyle.ACCENT_RED,
             onConfirm = {
                 onReset()
                 showResetConfirm = false
@@ -605,19 +608,22 @@ fun PrayerTrackerView(
             ) {
                 Column {
                     Text(
-                        text = "DAILY COMPLETION",
-                        style = AeroDeenTypography.dotLabel,
+                        text = "Daily completion",
+                        style = MaterialTheme.typography.labelMedium,
                         color = tokens.textMuted
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "${uiState.completedPrayersCount} / 5 PRAYED",
-                        style = AeroDeenTypography.dotDisplayMedium.copy(fontSize = 28.sp)
+                        text = "${uiState.completedPrayersCount} / 5 prayed",
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 28.sp,
+                            fontFeatureSettings = "tnum"
+                        )
                     )
                 }
                 DotMatrixBadge(
-                    text = "${uiState.streakDays}D STREAK",
-                    accentRed = uiState.completedPrayersCount == 5
+                    text = "${uiState.streakDays}d streak",
+                    accent = uiState.completedPrayersCount == 5
                 )
             }
             Spacer(modifier = Modifier.height(14.dp))
@@ -650,12 +656,12 @@ fun PrayerTrackerView(
                                 .size(28.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(
-                                    if (checked) tokens.signalRed
+                                    if (checked) tokens.accent
                                     else MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 .border(
                                     1.dp,
-                                    if (checked) tokens.signalRed else tokens.borderStrong,
+                                    if (checked) tokens.accent else tokens.borderStrong,
                                     RoundedCornerShape(8.dp)
                                 ),
                             contentAlignment = Alignment.Center
@@ -664,7 +670,7 @@ fun PrayerTrackerView(
                                 Icon(
                                     imageVector = AeroDeenIcons.Check,
                                     contentDescription = "$name completed",
-                                    tint = MaterialTheme.colorScheme.onSecondary,
+                                    tint = tokens.onAccent,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -677,13 +683,13 @@ fun PrayerTrackerView(
                             )
                             Text(
                                 text = when {
-                                    checked -> "COMPLETED"
-                                    isNext -> "UP NEXT"
-                                    passed -> "TIME ELAPSED"
-                                    else -> "UPCOMING"
+                                    checked -> "Completed"
+                                    isNext -> "Up next"
+                                    passed -> "Time elapsed"
+                                    else -> "Upcoming"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isNext && !checked) tokens.signalRed else tokens.textMuted
+                                color = if (isNext && !checked) tokens.accent else tokens.textMuted
                             )
                         }
                     }
@@ -718,7 +724,7 @@ private fun PrayerThirtyDayCalendarCard(
 
     AeroDeenCard(
         cornerRadius = 18.dp,
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(12.dp),
         modifier = Modifier.testTag("tracker_30_day_calendar")
     ) {
         Row(
@@ -727,14 +733,14 @@ private fun PrayerThirtyDayCalendarCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "30-DAY STREAK // STATS",
-                style = AeroDeenTypography.dotLabel,
+                text = "30-day streak stats",
+                style = MaterialTheme.typography.labelMedium,
                 color = tokens.textMuted
             )
             Text(
                 text = "${history.completionRatePercent}%",
                 style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
-                color = if (history.completionRatePercent >= 80) tokens.signalRed else MaterialTheme.colorScheme.onBackground
+                color = if (history.completionRatePercent >= 80) tokens.accent else MaterialTheme.colorScheme.onBackground
             )
         }
 
@@ -745,20 +751,20 @@ private fun PrayerThirtyDayCalendarCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TrackerStatCell(
-                label = "5/5 DAYS",
+                label = "5/5 days",
                 value = "${history.perfectDays}",
                 accent = history.perfectDays > 0,
                 modifier = Modifier.weight(1f)
             )
             TrackerStatCell(
-                label = "LOGGED",
+                label = "Logged",
                 value = "${history.totalCompleted}/150",
                 accent = false,
                 modifier = Modifier.weight(1f)
             )
             TrackerStatCell(
-                label = "BEST RUN",
-                value = "${history.longestStreak}D",
+                label = "Best run",
+                value = "${history.longestStreak}d",
                 accent = history.longestStreak >= 3,
                 modifier = Modifier.weight(1f)
             )
@@ -772,23 +778,23 @@ private fun PrayerThirtyDayCalendarCard(
             rows.forEach { week ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     week.forEach { day ->
                         val isSelected = selectedDay?.dateKey == day.dateKey
                         val cellColor = when {
-                            day.completedCount >= 5 -> tokens.signalRed
+                            day.completedCount >= 5 -> tokens.accent
                             day.completedCount >= 3 -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
                             day.completedCount >= 1 -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.22f)
                             else -> MaterialTheme.colorScheme.surfaceVariant
                         }
                         val borderColor = when {
                             isSelected -> MaterialTheme.colorScheme.onBackground
-                            day.isToday -> tokens.signalRed
+                            day.isToday -> tokens.accent
                             else -> tokens.borderSubtle
                         }
                         val labelColor = when {
-                            day.completedCount >= 5 -> MaterialTheme.colorScheme.onSecondary
+                            day.completedCount >= 5 -> tokens.onAccent
                             day.completedCount >= 3 -> MaterialTheme.colorScheme.background
                             else -> MaterialTheme.colorScheme.onSurface
                         }
@@ -814,15 +820,19 @@ private fun PrayerThirtyDayCalendarCard(
                                 Text(
                                     text = day.dayOfMonth.toString(),
                                     style = AeroDeenTypography.monoTabular.copy(
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = if (day.isToday || day.completedCount == 5) FontWeight.Bold else FontWeight.Medium
                                     ),
-                                    color = labelColor
+                                    color = labelColor,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                                 Text(
                                     text = "${day.completedCount}/5",
-                                    style = AeroDeenTypography.monoTabular.copy(fontSize = 8.sp),
-                                    color = labelColor.copy(alpha = if (day.completedCount == 0) 0.55f else 0.9f)
+                                    style = AeroDeenTypography.monoTabular.copy(fontSize = 12.sp),
+                                    color = labelColor.copy(alpha = if (day.completedCount == 0) 0.6f else 0.9f),
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -840,12 +850,15 @@ private fun PrayerThirtyDayCalendarCard(
         ) {
             Text(
                 text = selectedDay?.let {
-                    val tag = if (it.isToday) "TODAY • " else ""
-                    "$tag${it.monthShort} ${it.dayOfMonth} // ${it.completedCount}/5 PRAYED"
+                    val tag = if (it.isToday) "Today · " else ""
+                    "$tag${it.monthShort} ${it.dayOfMonth} · ${it.completedCount}/5 prayed"
                 }.orEmpty(),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (selectedDay?.completedCount == 5) tokens.signalRed else tokens.textMuted,
-                modifier = Modifier.testTag("tracker_selected_day_label")
+                color = if (selectedDay?.completedCount == 5) tokens.accent else tokens.textMuted,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+                    .testTag("tracker_selected_day_label")
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -853,7 +866,7 @@ private fun PrayerThirtyDayCalendarCard(
             ) {
                 Text(
                     text = "0",
-                    style = AeroDeenTypography.monoTabular.copy(fontSize = 9.sp),
+                    style = AeroDeenTypography.monoTabular.copy(fontSize = 12.sp),
                     color = tokens.textMuted
                 )
                 Box(
@@ -879,11 +892,11 @@ private fun PrayerThirtyDayCalendarCard(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(tokens.signalRed)
+                        .background(tokens.accent)
                 )
                 Text(
                     text = "5",
-                    style = AeroDeenTypography.monoTabular.copy(fontSize = 9.sp),
+                    style = AeroDeenTypography.monoTabular.copy(fontSize = 12.sp),
                     color = tokens.textMuted
                 )
             }
@@ -903,8 +916,8 @@ private fun TrackerStatCell(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, if (accent) tokens.signalRed.copy(alpha = 0.45f) else tokens.borderSubtle, RoundedCornerShape(10.dp))
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .border(1.dp, if (accent) tokens.accent.copy(alpha = 0.45f) else tokens.borderSubtle, RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -914,11 +927,12 @@ private fun TrackerStatCell(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = if (accent) tokens.signalRed else MaterialTheme.colorScheme.onBackground
+            color = if (accent) tokens.accent else MaterialTheme.colorScheme.onBackground,
+            maxLines = 1
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+            style = MaterialTheme.typography.labelSmall,
             color = tokens.textMuted,
             maxLines = 1
         )
@@ -968,28 +982,31 @@ fun ZakatCalculatorView() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "ESTIMATED ZAKAT DUE (2.5%)",
-                    style = AeroDeenTypography.dotLabel,
+                    text = "Estimated Zakat due (2.5%)",
+                    style = MaterialTheme.typography.labelMedium,
                     color = tokens.textMuted
                 )
                 DotMatrixBadge(
                     text = when {
-                        nisab == null -> "ENTER NISAB"
-                        eligible -> "ABOVE NISAB"
-                        else -> "BELOW NISAB"
+                        nisab == null -> "Enter Nisab"
+                        eligible -> "Above Nisab"
+                        else -> "Below Nisab"
                     },
-                    accentRed = eligible
+                    accent = eligible
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = formatMoney(zakatDue),
-                style = AeroDeenTypography.dotClockLarge.copy(fontSize = 42.sp),
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontSize = 36.sp,
+                    fontFeatureSettings = "tnum"
+                ),
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "NET ZAKATABLE WEALTH: ${formatMoney(netWealth)}",
+                text = "Net zakatable wealth: ${formatMoney(netWealth)}",
                 style = AeroDeenTypography.monoTabular,
                 color = tokens.textMuted
             )
@@ -997,8 +1014,8 @@ fun ZakatCalculatorView() {
 
         AeroDeenCard {
             Text(
-                text = "CURRENCY",
-                style = AeroDeenTypography.dotLabel,
+                text = "Currency",
+                style = MaterialTheme.typography.labelMedium,
                 color = tokens.textMuted
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -1011,10 +1028,10 @@ fun ZakatCalculatorView() {
                     Surface(
                         onClick = { currencySymbol = symbol },
                         shape = RoundedCornerShape(10.dp),
-                        color = if (selected) tokens.signalRed else MaterialTheme.colorScheme.background,
+                        color = if (selected) tokens.accent else MaterialTheme.colorScheme.background,
                         border = BorderStroke(
                             1.dp,
-                            if (selected) tokens.signalRed else tokens.borderSubtle
+                            if (selected) tokens.accent else tokens.borderSubtle
                         ),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
@@ -1029,7 +1046,7 @@ fun ZakatCalculatorView() {
                                 text = symbol,
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 color = if (selected) {
-                                    MaterialTheme.colorScheme.onSecondary
+                                    tokens.onAccent
                                 } else {
                                     MaterialTheme.colorScheme.onBackground
                                 }
@@ -1050,8 +1067,8 @@ fun ZakatCalculatorView() {
 
         AeroDeenCard {
             Text(
-                text = "ASSET & LIABILITY INPUTS",
-                style = AeroDeenTypography.dotLabel,
+                text = "Asset & liability inputs",
+                style = MaterialTheme.typography.labelMedium,
                 color = tokens.textMuted
             )
             Spacer(modifier = Modifier.height(12.dp))

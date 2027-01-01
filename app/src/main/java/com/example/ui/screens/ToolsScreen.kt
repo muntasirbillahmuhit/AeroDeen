@@ -4,39 +4,52 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.AeroDeenUiState
 import com.example.data.IslamicData
 import com.example.ui.designsystem.*
 import com.example.ui.theme.AeroDeenThemeTokens
-import com.example.ui.theme.AeroDeenTypography
 
 private data class ToolHubEntry(
     val id: String,
-    val index: String,
     val title: String,
     val subtitle: String,
     val icon: ImageVector,
-    val accentRed: Boolean = false
+    val accentIcon: Boolean = false
 )
 
-private val TOOL_ENTRIES by lazy {
+private val READ_TOOL_ENTRIES by lazy {
     listOf(
-        ToolHubEntry("hadith", "01", "Hadith Collections", "Sahih al-Bukhari, Muslim, Nawawi & Riyad as-Salihin", AeroDeenIcons.Hadith),
-        ToolHubEntry("duas", "02", "Daily Duas", "20+ authentic supplications with references & virtues", AeroDeenIcons.Dua),
-        ToolHubEntry("names", "03", "99 Names of Allah", "Complete Asma ul Husna with meanings & reflections", AeroDeenIcons.Names),
-        ToolHubEntry("tasbeeh", "04", "Digital Tasbeeh", "Haptic geometric dhikr ring with custom targets", AeroDeenIcons.Tasbeeh, accentRed = true),
-        ToolHubEntry("tracker", "05", "Prayer Tracker", "Log 5 daily obligatory prayers and build streaks", AeroDeenIcons.Tracker),
-        ToolHubEntry("calculator", "06", "Zakat Calculator", "Nisab-aware 2.5% annual charity breakdown", AeroDeenIcons.Zakat)
+        ToolHubEntry("hadith", "Hadith", "Authentic collections", AeroDeenIcons.Hadith),
+        ToolHubEntry("duas", "Duas", "Daily supplications", AeroDeenIcons.Dua),
+        ToolHubEntry("names", "99 Names", "Asma ul Husna", AeroDeenIcons.Names)
+    )
+}
+
+private val PRACTICE_TOOL_ENTRIES by lazy {
+    listOf(
+        ToolHubEntry("tasbeeh", "Tasbeeh", "Dhikr counter", AeroDeenIcons.Tasbeeh, accentIcon = true),
+        ToolHubEntry("tracker", "Tracker", "Daily prayer log", AeroDeenIcons.Tracker),
+        ToolHubEntry("calculator", "Zakat", "2.5% calculator", AeroDeenIcons.Zakat)
     )
 }
 
@@ -65,8 +78,6 @@ fun ToolsScreen(
         }
     }
 
-    val toolEntries = TOOL_ENTRIES
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -84,13 +95,13 @@ fun ToolsScreen(
                 else -> "Tools"
             }
             val sub = when (activeTool) {
-                "hadith" -> "SUNNAH // AUTHENTIC BOOKS"
-                "duas" -> "SUPPLICATIONS // HISN AL-MUSLIM"
-                "names" -> "ASMA UL HUSNA // 99 ATTRIBUTES"
-                "tasbeeh" -> "DHIKR // HAPTIC COUNTER"
-                "tracker" -> "WORSHIP // DAILY CHECKLIST"
-                "calculator" -> "CHARITY // NISAB 2.5%"
-                else -> "UTILITIES"
+                "hadith" -> "Sunnah · Authentic books"
+                "duas" -> "Supplications · Hisn al-Muslim"
+                "names" -> "Asma ul Husna · 99 attributes"
+                "tasbeeh" -> "Dhikr · Haptic counter"
+                "tracker" -> "Worship · Daily checklist"
+                "calculator" -> "Charity · Nisab 2.5%"
+                else -> "Utilities"
             }
             AeroDeenTopBar(
                 title = title,
@@ -106,7 +117,7 @@ fun ToolsScreen(
         } else {
             AeroDeenTopBar(
                 title = "Spiritual Tools",
-                subtitle = "UTILITIES // 06 TOOLS",
+                subtitle = "Read and practice",
                 trailingAction = {
                     AeroDeenButton(
                         text = "Hijri Events",
@@ -134,60 +145,44 @@ fun ToolsScreen(
             )
             "calculator" -> ZakatCalculatorView()
             else -> {
-                LazyColumn(
+                val readTitle = stringResource(R.string.tools_group_read)
+                val practiceTitle = stringResource(R.string.tools_group_practice)
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("tools_hub_list"),
-                    contentPadding = PaddingValues(18.dp),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(toolEntries, key = { it.id }) { entry ->
-                        AeroDeenCard(
-                            onClick = { activeTool = entry.id },
-                            cornerRadius = 16.dp,
-                            modifier = Modifier.testTag("hub_tool_${entry.id}")
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = entry.index,
-                                        style = AeroDeenTypography.monoTabular,
-                                        color = if (entry.accentRed) tokens.signalRed else tokens.textMuted
-                                    )
-                                    Icon(
-                                        imageVector = entry.icon,
-                                        contentDescription = entry.title,
-                                        tint = MaterialTheme.colorScheme.onBackground,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = entry.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onBackground
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = entry.subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = tokens.textMuted
-                                    )
-                                }
-                                Icon(
-                                    imageVector = AeroDeenIcons.ChevronRight,
-                                    contentDescription = null,
-                                    tint = tokens.textMuted
-                                )
-                            }
-                        }
+                    item(key = "group_read", span = { GridItemSpan(2) }) {
+                        Text(
+                            text = readTitle,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(READ_TOOL_ENTRIES, key = { it.id }) { entry ->
+                        ToolGridCard(
+                            entry = entry,
+                            onClick = { activeTool = entry.id }
+                        )
+                    }
+                    item(key = "group_practice", span = { GridItemSpan(2) }) {
+                        Text(
+                            text = practiceTitle,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(PRACTICE_TOOL_ENTRIES, key = { it.id }) { entry ->
+                        ToolGridCard(
+                            entry = entry,
+                            onClick = { activeTool = entry.id }
+                        )
                     }
                 }
             }
@@ -197,7 +192,7 @@ fun ToolsScreen(
     if (showEventsDialog) {
         AeroDeenDialog(
             title = "Islamic Calendar",
-            subtitle = "SACRED DATES // ${uiState.hijriDate.year} AH",
+            subtitle = "Sacred dates · ${uiState.hijriDate.year} AH",
             onDismissRequest = { showEventsDialog = false }
         ) {
             LazyColumn(
@@ -218,9 +213,13 @@ fun ToolsScreen(
                         ) {
                             Text(
                                 text = event.title,
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            DotMatrixBadge(text = event.hijriDate, accentRed = event.isHoliday)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            DotMatrixBadge(text = event.hijriDate, accent = event.isHoliday)
                         }
                         Text(
                             text = event.description,
@@ -231,5 +230,56 @@ fun ToolsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ToolGridCard(
+    entry: ToolHubEntry,
+    onClick: () -> Unit
+) {
+    val tokens = AeroDeenThemeTokens.colors
+    AeroDeenCard(
+        onClick = onClick,
+        cornerRadius = 16.dp,
+        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 118.dp)
+            .testTag("hub_tool_${entry.id}")
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    if (entry.accentIcon) tokens.accentContainer
+                    else MaterialTheme.colorScheme.surfaceVariant
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = entry.icon,
+                contentDescription = entry.title,
+                tint = if (entry.accentIcon) tokens.accent else MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(14.dp))
+        Text(
+            text = entry.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = entry.subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = tokens.textMuted,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

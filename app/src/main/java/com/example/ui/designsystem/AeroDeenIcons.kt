@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -42,6 +43,8 @@ import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -95,6 +98,11 @@ object AeroDeenIcons {
     val Reciter = Icons.Outlined.RecordVoiceOver
     val Headphones = Icons.Outlined.Headphones
     val ChevronDown = Icons.Outlined.KeyboardArrowDown
+    val Fajr = Icons.Outlined.WbTwilight
+    val Dhuhr = Icons.Outlined.WbSunny
+    val Asr = Icons.Outlined.LightMode
+    val Maghrib = Icons.Outlined.WbTwilight
+    val Isha = Icons.Outlined.NightsStay
 }
 
 /**
@@ -105,7 +113,7 @@ object AeroDeenIcons {
 fun AeroDeenLogoMark(
     modifier: Modifier = Modifier,
     lineColor: Color = MaterialTheme.colorScheme.onBackground,
-    accentColor: Color = AeroDeenThemeTokens.colors.signalRed,
+    accentColor: Color = AeroDeenThemeTokens.colors.accent,
     strokeWidthDp: Float = 2f
 ) {
     Canvas(modifier = modifier) {

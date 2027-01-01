@@ -68,15 +68,15 @@ fun SplashScreen(
             AeroDeenLogoMark(
                 modifier = Modifier.size(104.dp),
                 lineColor = AeroDeenColors.OffWhite,
-                accentColor = AeroDeenColors.SignalRed,
+                accentColor = AeroDeenColors.AccentDark,
                 strokeWidthDp = 2.2f
             )
             Spacer(modifier = Modifier.height(28.dp))
             Text(
-                text = "AERODEEN",
-                style = AeroDeenTypography.dotDisplayMedium.copy(
+                text = "AeroDeen",
+                style = MaterialTheme.typography.displayLarge.copy(
                     fontSize = 38.sp,
-                    letterSpacing = 6.sp
+                    letterSpacing = 1.sp
                 ),
                 color = AeroDeenColors.OffWhite
             )
@@ -89,13 +89,12 @@ fun SplashScreen(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(AeroDeenColors.SignalRed)
+                        .background(AeroDeenColors.AccentDark)
                 )
                 Text(
-                    text = "FIND PEACE. LIVE ISLAM.",
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.Medium,
-                        letterSpacing = 2.sp
+                    text = "Find Peace. Live Islam.",
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Medium
                     ),
                     color = AeroDeenColors.ConcreteGray
                 )
@@ -112,8 +111,8 @@ fun SplashScreen(
         ) {
             DotMatrixProgressBar(progress = progress.value, segments = 16)
             Text(
-                text = "MINIMALIST ISLAMIC COMPANION",
-                style = AeroDeenTypography.dotLabel,
+                text = "Minimalist Islamic companion",
+                style = MaterialTheme.typography.bodySmall,
                 color = AeroDeenColors.ConcreteGray.copy(alpha = 0.7f)
             )
         }

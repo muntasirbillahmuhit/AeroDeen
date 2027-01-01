@@ -41,22 +41,22 @@ private data class OnboardingPage(
 
 private val ONBOARDING_PAGES = listOf(
     OnboardingPage(
-        indexLabel = "01 / 03",
-        tag = "SPIRITUAL RHYTHM",
+        indexLabel = "1 of 3",
+        tag = "Spiritual rhythm",
         title = "Find Peace.\nLive Islam.",
         description = "A calm, monochrome sanctuary with accurate prayer times, Hijri dates, and zero visual clutter.",
         drawableRes = R.drawable.img_onboarding_zen
     ),
     OnboardingPage(
-        indexLabel = "02 / 03",
-        tag = "SACRED KNOWLEDGE",
+        indexLabel = "2 of 3",
+        tag = "Sacred knowledge",
         title = "Quran, Hadith\n& Daily Dhikr.",
         description = "Read the Noble Quran with precision typography, explore authentic Hadiths, 99 Names, Duas, and Digital Tasbeeh.",
         drawableRes = R.drawable.img_onboarding_quran
     ),
     OnboardingPage(
-        indexLabel = "03 / 03",
-        tag = "TRUE ALIGNMENT",
+        indexLabel = "3 of 3",
+        tag = "True alignment",
         title = "Qibla Compass &\nDaily Tracker.",
         description = "Align seamlessly toward the Kaaba with a live compass and maintain your daily prayer consistency.",
         drawableRes = R.drawable.img_onboarding_compass,
@@ -95,11 +95,11 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(AeroDeenColors.SignalRed)
+                        .background(AeroDeenColors.AccentDark)
                 )
                 Text(
-                    text = "AERODEEN",
-                    style = AeroDeenTypography.dotLabel,
+                    text = "AeroDeen",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = AeroDeenColors.OffWhite
                 )
             }
@@ -113,7 +113,7 @@ fun OnboardingScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "SKIP",
+                    text = "Skip",
                     style = MaterialTheme.typography.labelLarge,
                     color = AeroDeenColors.ConcreteGray
                 )
@@ -169,11 +169,11 @@ fun OnboardingScreen(
                         Text(
                             text = page.indexLabel,
                             style = AeroDeenTypography.monoTabular,
-                            color = AeroDeenColors.SignalRed
+                            color = AeroDeenColors.AccentDark
                         )
                         Text(
-                            text = "// ${page.tag}",
-                            style = AeroDeenTypography.dotLabel,
+                            text = page.tag,
+                            style = MaterialTheme.typography.labelMedium,
                             color = AeroDeenColors.ConcreteGray
                         )
                     }
@@ -207,7 +207,7 @@ fun OnboardingScreen(
                                 .height(8.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (active) AeroDeenColors.SignalRed
+                                    if (active) AeroDeenColors.AccentDark
                                     else AeroDeenColors.StrongDarkBorder
                                 )
                         )
@@ -226,7 +226,7 @@ fun OnboardingScreen(
                             }
                         }
                     },
-                    style = if (isLast) AeroDeenButtonStyle.ACCENT_RED else AeroDeenButtonStyle.PRIMARY,
+                    style = if (isLast) AeroDeenButtonStyle.ACCENT else AeroDeenButtonStyle.PRIMARY,
                     testTag = "onboarding_next_button"
                 )
             }

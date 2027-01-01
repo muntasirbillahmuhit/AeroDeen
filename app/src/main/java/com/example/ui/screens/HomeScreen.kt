@@ -19,6 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,11 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.data.ClockTickState
 import com.example.data.AeroDeenUiState
+import com.example.data.ClockTickState
 import com.example.data.DateFormatOption
 import com.example.data.IslamicData
-import com.example.data.PrayerCalculator
 import com.example.data.PrayerScheduleDayState
 import com.example.data.PrayerTimeSource
 import com.example.ui.designsystem.*
@@ -38,7 +40,6 @@ import com.example.ui.theme.AeroDeenThemeTokens
 import com.example.ui.theme.AeroDeenTypography
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Calendar
-import kotlin.math.roundToInt
 
 private val PRAYER_ARABIC_NAMES = mapOf(
     "Fajr" to "الفجر",
@@ -48,6 +49,17 @@ private val PRAYER_ARABIC_NAMES = mapOf(
     "Isha" to "العشاء"
 )
 
+private val OBLIGATORY_PRAYER_NAMES = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+
+private fun prayerIconFor(name: String): ImageVector = when (name) {
+    "Fajr" -> AeroDeenIcons.Fajr
+    "Dhuhr" -> AeroDeenIcons.Dhuhr
+    "Asr" -> AeroDeenIcons.Asr
+    "Maghrib" -> AeroDeenIcons.Maghrib
+    else -> AeroDeenIcons.Isha
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     uiState: AeroDeenUiState,
@@ -57,6 +69,9 @@ fun HomeScreen(
     clockStateFlow: StateFlow<ClockTickState>? = null,
     onOpenPrayerSettings: () -> Unit = { onNavigateTab("settings") },
     onRefreshPrayerTimes: () -> Unit = {},
+    onResumeLastPlayed: () -> Unit = {},
+    resumeSurahName: String? = null,
+    resumeSurahTotalAyahs: Int? = null,
     scheduleDayState: PrayerScheduleDayState? = null,
     onSelectScheduleDayOffset: (Int) -> Unit = {},
     onRefreshScheduleDay: (Int) -> Unit = {},
@@ -64,6 +79,13 @@ fun HomeScreen(
 ) {
     val tokens = AeroDeenThemeTokens.colors
     var showFullScheduleDialog by remember { mutableStateOf(false) }
+
+    val defaultSelectedPrayer = remember(uiState.currentPrayerName, uiState.nextPrayer.name) {
+        OBLIGATORY_PRAYER_NAMES.firstOrNull { it.equals(uiState.currentPrayerName, ignoreCase = true) }
+            ?: OBLIGATORY_PRAYER_NAMES.firstOrNull { it.equals(uiState.nextPrayer.name, ignoreCase = true) }
+            ?: "Fajr"
+    }
+    var selectedPrayerName by remember(defaultSelectedPrayer) { mutableStateOf(defaultSelectedPrayer) }
 
     val dayOfYear = remember(uiState.gregorianDateText) {
         Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
@@ -82,10 +104,11 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .testTag("home_screen"),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
+        // 1. Header
+        item(key = "home_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -96,24 +119,26 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    AeroDeenLogoMark(modifier = Modifier.size(28.dp), strokeWidthDp = 1.8f)
+                    AeroDeenLogoMark(modifier = Modifier.size(30.dp), strokeWidthDp = 1.9f)
                     Column {
                         Text(
-                            text = "AERODEEN",
-                            style = AeroDeenTypography.dotLabel.copy(
-                                fontSize = 14.sp,
-                                letterSpacing = 2.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        val greetingPrefix = if (uiState.settings.arabicLabelsEnabled || uiState.settings.appLanguage.contains("Bilingual")) {
-                            "السَّلَامُ عَلَيْكُمْ • "
+                        val greetingPrefix = if (
+                            uiState.settings.arabicLabelsEnabled ||
+                            uiState.settings.appLanguage.contains("Bilingual")
+                        ) {
+                            "السَّلَامُ عَلَيْكُمْ · "
                         } else {
-                            "ASSALAMU ALAIKUM, "
+                            "Assalamu alaikum, "
                         }
                         Text(
-                            text = "$greetingPrefix${uiState.settings.userName.uppercase()}",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = "$greetingPrefix${uiState.settings.userName}",
+                            style = MaterialTheme.typography.bodySmall,
                             color = tokens.textMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -121,94 +146,33 @@ fun HomeScreen(
                     }
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, tokens.borderSubtle, RoundedCornerShape(12.dp))
+                        .clickable(onClick = onToggleTheme)
+                        .testTag("home_theme_toggle"),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .border(1.dp, tokens.borderSubtle, RoundedCornerShape(12.dp))
-                            .clickable(onClick = onToggleTheme)
-                            .testTag("home_theme_toggle"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (tokens.isDark) AeroDeenIcons.Light else AeroDeenIcons.Dark,
-                            contentDescription = "Toggle theme",
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            AeroDeenCard(
-                cornerRadius = 20.dp,
-                contentPadding = PaddingValues(20.dp)
-            ) {
-                LiveClockReadout(
-                    clockStateFlow = clockStateFlow,
-                    fallback = ClockTickState(
-                        nextPrayerCountdown = uiState.nextPrayer.countdown,
-                        nextPrayerProgressFraction = uiState.nextPrayer.progressFraction
+                    Icon(
+                        imageVector = if (tokens.isDark) AeroDeenIcons.Light else AeroDeenIcons.Dark,
+                        contentDescription = "Toggle theme",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(20.dp)
                     )
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-                DotMatrixDivider()
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val primaryDate = when (uiState.settings.dateFormat) {
-                        DateFormatOption.GREGORIAN_FIRST -> uiState.gregorianDateText.uppercase()
-                        DateFormatOption.HIJRI_FIRST, DateFormatOption.DUAL -> uiState.hijriDate.formatted.uppercase()
-                    }
-                    val secondaryDate = when (uiState.settings.dateFormat) {
-                        DateFormatOption.GREGORIAN_FIRST -> uiState.hijriDate.formatted
-                        DateFormatOption.HIJRI_FIRST -> "${uiState.hijriDate.monthNameArabic} • ${uiState.gregorianDateText}"
-                        DateFormatOption.DUAL -> uiState.gregorianDateText
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = primaryDate,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = if (uiState.settings.arabicLabelsEnabled && uiState.settings.dateFormat == DateFormatOption.DUAL) {
-                                "${uiState.hijriDate.monthNameArabic} • $secondaryDate"
-                            } else {
-                                secondaryDate
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = tokens.textMuted
-                        )
-                    }
-                    if (uiState.hijriDate.isSacred || uiState.hijriDate.isBlessed) {
-                        DotMatrixBadge(
-                            text = if (uiState.hijriDate.isBlessed) "RAMADAN" else "SACRED MONTH",
-                            accentRed = true
-                        )
-                    }
                 }
             }
         }
 
-        item {
+        // 2. Unified Hero Card (Next prayer name, dot-matrix countdown, prayer time, Gregorian & Hijri dates)
+        item(key = "home_hero_card") {
             AeroDeenCard(
                 highlighted = true,
                 onClick = { showFullScheduleDialog = true },
                 cornerRadius = 20.dp,
-                contentPadding = PaddingValues(20.dp),
+                contentPadding = PaddingValues(18.dp),
                 modifier = Modifier.testTag("home_next_prayer_card")
             ) {
                 Row(
@@ -225,29 +189,33 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(tokens.signalRed)
+                                .background(tokens.accent)
                         )
-                        val nextHeader = buildString {
-                            append("NEXT // ${uiState.nextPrayer.name.uppercase()}")
+                        val nextLabel = buildString {
+                            append("Next: ${uiState.nextPrayer.name}")
                             if (uiState.currentPrayerName.isNotBlank() &&
                                 !uiState.currentPrayerName.equals(uiState.nextPrayer.name, ignoreCase = true)
                             ) {
-                                append(" • NOW ${uiState.currentPrayerName.uppercase()}")
+                                append(" · Now ${uiState.currentPrayerName}")
                             }
                         }
                         Text(
-                            text = nextHeader,
-                            style = AeroDeenTypography.dotLabel,
-                            color = tokens.textMuted,
-                            maxLines = 1,
+                            text = nextLabel,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = uiState.nextPrayer.time,
-                        style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onBackground
+                        style = AeroDeenTypography.monoTabular.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = tokens.accent,
+                        maxLines = 1
                     )
                 }
 
@@ -258,13 +226,72 @@ fun HomeScreen(
                     fallbackCountdown = uiState.nextPrayer.countdown,
                     fallbackProgress = uiState.nextPrayer.progressFraction
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+                DotMatrixDivider()
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val primaryDate = when (uiState.settings.dateFormat) {
+                        DateFormatOption.GREGORIAN_FIRST -> uiState.gregorianDateText
+                        DateFormatOption.HIJRI_FIRST, DateFormatOption.DUAL -> uiState.hijriDate.formatted
+                    }
+                    val secondaryDate = when (uiState.settings.dateFormat) {
+                        DateFormatOption.GREGORIAN_FIRST -> uiState.hijriDate.formatted
+                        DateFormatOption.HIJRI_FIRST -> "${uiState.hijriDate.monthNameArabic} · ${uiState.gregorianDateText}"
+                        DateFormatOption.DUAL -> uiState.gregorianDateText
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = primaryDate,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (uiState.settings.arabicLabelsEnabled && uiState.settings.dateFormat == DateFormatOption.DUAL) {
+                                "${uiState.hijriDate.monthNameArabic} · $secondaryDate"
+                            } else {
+                                secondaryDate
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = tokens.textMuted,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (uiState.hijriDate.isSacred || uiState.hijriDate.isBlessed) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        DotMatrixBadge(
+                            text = if (uiState.hijriDate.isBlessed) "Ramadan" else "Sacred month",
+                            accent = true
+                        )
+                    }
+                }
             }
         }
 
-        item {
+        // 3. Five-prayer strip with icons, checkmarks, explicit Mark prayed / Undo action, and sync metadata
+        item(key = "home_prayer_strip") {
+            val prayers = listOf(
+                "Fajr" to uiState.prayerTimes.fajr,
+                "Dhuhr" to uiState.prayerTimes.dhuhr,
+                "Asr" to uiState.prayerTimes.asr,
+                "Maghrib" to uiState.prayerTimes.maghrib,
+                "Isha" to uiState.prayerTimes.isha
+            )
+            val selectedCompleted = uiState.prayerChecked[selectedPrayerName] == true
+            val selectedTime = prayers.firstOrNull { it.first == selectedPrayerName }?.second.orEmpty()
+
             AeroDeenCard(
                 cornerRadius = 18.dp,
-                contentPadding = PaddingValues(16.dp)
+                contentPadding = PaddingValues(14.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -272,29 +299,24 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "01 // PRAYER MATRIX",
-                        style = AeroDeenTypography.dotLabel,
-                        color = tokens.textMuted,
+                        text = "Today's prayers",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "SUNRISE ${uiState.prayerTimes.sunrise}",
+                        text = "Sunrise ${uiState.prayerTimes.sunrise}",
                         style = MaterialTheme.typography.labelSmall,
                         color = tokens.textMuted,
                         maxLines = 1
                     )
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                val prayers = listOf(
-                    "Fajr" to uiState.prayerTimes.fajr,
-                    "Dhuhr" to uiState.prayerTimes.dhuhr,
-                    "Asr" to uiState.prayerTimes.asr,
-                    "Maghrib" to uiState.prayerTimes.maghrib,
-                    "Isha" to uiState.prayerTimes.isha
-                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -303,19 +325,73 @@ fun HomeScreen(
                         val isNext = uiState.nextPrayer.name.equals(name, ignoreCase = true)
                         val isCurrent = !isNext && uiState.currentPrayerName.equals(name, ignoreCase = true)
                         val isCompleted = uiState.prayerChecked[name] == true
-                        PrayerMatrixCell(
+                        val isSelected = selectedPrayerName.equals(name, ignoreCase = true)
+                        PrayerStripCell(
                             name = name,
                             arabicLabel = if (uiState.settings.arabicLabelsEnabled) PRAYER_ARABIC_NAMES[name] else null,
                             time = time,
+                            icon = prayerIconFor(name),
                             isNext = isNext,
                             isCurrent = isCurrent,
                             isCompleted = isCompleted,
+                            isSelected = isSelected,
                             modifier = Modifier.weight(1f),
-                            onClick = { onTogglePrayer(name) }
+                            onClick = { selectedPrayerName = name }
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Explicit Mark prayed / Undo action bar for selected prayer
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
+                        .border(1.dp, tokens.borderSubtle, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "$selectedPrayerName · $selectedTime",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = if (selectedCompleted) {
+                                stringResource(R.string.home_prayer_completed_status)
+                            } else {
+                                stringResource(R.string.home_prayer_not_completed_status)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (selectedCompleted) tokens.accent else tokens.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    AeroDeenButton(
+                        text = if (selectedCompleted) {
+                            stringResource(R.string.home_prayer_undo)
+                        } else {
+                            stringResource(R.string.home_prayer_mark_prayed)
+                        },
+                        onClick = { onTogglePrayer(selectedPrayerName) },
+                        style = if (selectedCompleted) AeroDeenButtonStyle.OUTLINED else AeroDeenButtonStyle.ACCENT,
+                        leadingIcon = if (selectedCompleted) null else AeroDeenIcons.Check,
+                        testTag = "home_prayer_toggle_button"
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                DotMatrixDivider()
+                Spacer(modifier = Modifier.height(8.dp))
+
                 val methodLabel = uiState.prayerTimes.calculationMethod.ifBlank {
                     uiState.settings.calculationMethod
                 }
@@ -331,21 +407,21 @@ fun HomeScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${methodLabel.uppercase()} • ${uiState.settings.madhab.uppercase()}",
+                            text = "$methodLabel · ${uiState.settings.madhab}",
                             style = MaterialTheme.typography.labelSmall,
                             color = tokens.textMuted,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
                                 text = sourceText,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = if (uiState.prayerTimes.source == PrayerTimeSource.API_LIVE && !uiState.isSyncingPrayerTimes) {
-                                    MaterialTheme.colorScheme.onSurface
+                                    tokens.accent
                                 } else {
                                     tokens.textMuted
                                 },
@@ -354,7 +430,7 @@ fun HomeScreen(
                             )
                             if (uiState.prayerTimes.isHighLatitudeAdjusted) {
                                 Text(
-                                    text = "• HIGH LATITUDE",
+                                    text = "· ${stringResource(R.string.home_high_latitude)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = tokens.signalRed,
                                     maxLines = 1
@@ -366,7 +442,7 @@ fun HomeScreen(
                                 text = uiState.prayerSyncStatusNote,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = tokens.textMuted,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         } else if (!uiState.settings.hasCoordinates) {
@@ -377,8 +453,8 @@ fun HomeScreen(
                                     stringResource(R.string.prayer_location_needed)
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = tokens.signalRed,
-                                maxLines = 1,
+                                color = if (uiState.isLocating) tokens.textMuted else tokens.signalRed,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.testTag("home_prayer_location_hint")
                             )
@@ -392,16 +468,16 @@ fun HomeScreen(
                     ) {
                         if (isBusy) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
-                                color = tokens.signalRed
+                                color = tokens.accent
                             )
                         } else {
                             Icon(
                                 imageVector = AeroDeenIcons.Refresh,
                                 contentDescription = stringResource(R.string.prayer_refresh_desc),
                                 tint = if (uiState.settings.hasCoordinates) tokens.textMuted else tokens.signalRed,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -409,98 +485,156 @@ fun HomeScreen(
             }
         }
 
-        item {
-            AeroDeenCard(
-                onClick = { onNavigateTab("tracker") },
-                cornerRadius = 18.dp,
-                contentPadding = PaddingValues(16.dp),
-                modifier = Modifier.testTag("home_worship_progress_card")
-            ) {
+        // 4. Continue listening card (shown ONLY when uiState.lastPlayedBookmark exists)
+        val bookmark = uiState.lastPlayedBookmark
+        if (bookmark != null) {
+            item(key = "home_continue_listening") {
+                val surahTitle = resumeSurahName
+                    ?: IslamicData.sampleSurahs.firstOrNull { it.number == bookmark.surahNumber }?.englishName
+                    ?: "Surah ${bookmark.surahNumber}"
+                val ayahLabel = if (resumeSurahTotalAyahs != null && resumeSurahTotalAyahs > 0) {
+                    "Ayah ${bookmark.ayahInSurah} of $resumeSurahTotalAyahs"
+                } else {
+                    "Ayah ${bookmark.ayahInSurah}"
+                }
+                AeroDeenCard(
+                    accentBorder = true,
+                    onClick = onResumeLastPlayed,
+                    cornerRadius = 18.dp,
+                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier.testTag("home_continue_listening_card")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(tokens.accentContainer)
+                                    .border(1.dp, tokens.accent.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = AeroDeenIcons.Headphones,
+                                    contentDescription = null,
+                                    tint = tokens.accent,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.home_continue_listening),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = tokens.accent,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = surahTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = ayahLabel,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = tokens.textMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .clickable(onClick = onResumeLastPlayed),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(tokens.accent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = AeroDeenIcons.Play,
+                                    contentDescription = "Resume $surahTitle",
+                                    tint = tokens.onAccent,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Four tools (Tasbeeh, Duas, Hadith, Tracker) plus "See all"
+        item(key = "home_tools_section") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Text(
+                        text = stringResource(R.string.home_tools_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Row(
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onNavigateTab("tools") }
+                            .padding(horizontal = 8.dp)
+                            .testTag("home_tools_see_all"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
-                            text = "02 // WORSHIP LOG",
-                            style = AeroDeenTypography.dotLabel,
-                            color = tokens.textMuted
+                            text = stringResource(R.string.home_tools_see_all),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = tokens.accent
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "${uiState.completedPrayersCount} of 5 Daily Prayers",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground
+                        Icon(
+                            imageVector = AeroDeenIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = tokens.accent,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
-                    DotMatrixBadge(
-                        text = "${uiState.streakDays}D STREAK",
-                        accentRed = uiState.completedPrayersCount == 5
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                DotMatrixProgressBar(progress = uiState.prayerProgressFraction, segments = 5)
-            }
-        }
-
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "03 // QUICK ACCESS",
-                    style = AeroDeenTypography.dotLabel,
-                    color = tokens.textMuted
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    BentoToolTile(
-                        index = "01",
-                        title = "Al-Quran",
-                        subtitle = "$surahCount Surahs",
-                        icon = AeroDeenIcons.Quran,
-                        modifier = Modifier.weight(1.15f),
-                        testTag = "tile_quran",
-                        onClick = { onNavigateTab("quran") }
-                    )
-                    BentoToolTile(
-                        index = "02",
-                        title = "Qibla",
-                        subtitle = if (uiState.settings.hasCoordinates) {
-                            if (uiState.kaabaDistanceKm == 0) "At Kaaba"
-                            else "${uiState.qiblaBearing.roundToInt()}° ${PrayerCalculator.getCompassCardinal(uiState.qiblaBearing)}"
-                        } else {
-                            "Compass"
-                        },
-                        icon = AeroDeenIcons.Qibla,
-                        accentDot = true,
-                        modifier = Modifier.weight(0.85f),
-                        testTag = "tile_qibla",
-                        onClick = { onNavigateTab("qibla") }
-                    )
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    BentoToolTile(
-                        index = "03",
+                    HomeToolTile(
                         title = "Tasbeeh",
                         subtitle = "${uiState.tasbeehCount}/${uiState.tasbeehTarget}",
                         icon = AeroDeenIcons.Tasbeeh,
-                        modifier = Modifier.weight(0.9f),
+                        modifier = Modifier.weight(1f),
                         testTag = "tile_tasbeeh",
                         onClick = { onNavigateTab("tasbeeh") }
                     )
-                    BentoToolTile(
-                        index = "04",
-                        title = "Daily Duas",
-                        subtitle = "${IslamicData.sampleDuas.size} Supplications",
+                    HomeToolTile(
+                        title = "Duas",
+                        subtitle = "${IslamicData.sampleDuas.size} supplications",
                         icon = AeroDeenIcons.Dua,
-                        modifier = Modifier.weight(1.1f),
+                        modifier = Modifier.weight(1f),
                         testTag = "tile_duas",
                         onClick = { onNavigateTab("duas") }
                     )
@@ -510,53 +644,29 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    BentoToolTile(
-                        index = "05",
+                    HomeToolTile(
                         title = "Hadith",
-                        subtitle = "6 Books",
+                        subtitle = "Authentic books",
                         icon = AeroDeenIcons.Hadith,
                         modifier = Modifier.weight(1f),
                         testTag = "tile_hadith",
                         onClick = { onNavigateTab("hadith") }
                     )
-                    BentoToolTile(
-                        index = "06",
-                        title = "99 Names",
-                        subtitle = "Asma ul Husna",
-                        icon = AeroDeenIcons.Names,
-                        modifier = Modifier.weight(1f),
-                        testTag = "tile_names",
-                        onClick = { onNavigateTab("names") }
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    BentoToolTile(
-                        index = "07",
+                    HomeToolTile(
                         title = "Tracker",
-                        subtitle = "5 Daily",
+                        subtitle = "${uiState.completedPrayersCount}/5 prayed · ${uiState.streakDays}d streak",
                         icon = AeroDeenIcons.Tracker,
+                        accentIcon = uiState.completedPrayersCount == 5,
                         modifier = Modifier.weight(1f),
                         testTag = "tile_tracker",
                         onClick = { onNavigateTab("tracker") }
-                    )
-                    BentoToolTile(
-                        index = "08",
-                        title = "Zakat",
-                        subtitle = "2.5% Calc",
-                        icon = AeroDeenIcons.Zakat,
-                        modifier = Modifier.weight(1f),
-                        testTag = "tile_zakat",
-                        onClick = { onNavigateTab("calculator") }
                     )
                 }
             }
         }
 
-        item {
+        // 6a. Ayah of the day
+        item(key = "home_ayah_of_day") {
             val (ayah, surah) = featuredAyah
             AeroDeenCard(
                 onClick = { onNavigateTab("quran") },
@@ -568,10 +678,14 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "04 // AYAH OF THE DAY",
-                        style = AeroDeenTypography.dotLabel,
-                        color = tokens.textMuted
+                        text = stringResource(R.string.home_ayah_of_day),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
                     DotMatrixBadge(text = "${surah.englishName} ${surah.number}:${ayah.numberInSurah}")
                 }
                 Spacer(modifier = Modifier.height(14.dp))
@@ -591,7 +705,8 @@ fun HomeScreen(
             }
         }
 
-        item {
+        // 6b. Daily hadith
+        item(key = "home_daily_hadith") {
             AeroDeenCard(
                 onClick = { onNavigateTab("hadith") },
                 cornerRadius = 18.dp
@@ -602,10 +717,14 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "05 // DAILY HADITH",
-                        style = AeroDeenTypography.dotLabel,
-                        color = tokens.textMuted
+                        text = stringResource(R.string.home_daily_hadith),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
                     DotMatrixBadge(text = featuredHadith.collection)
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -624,7 +743,7 @@ fun HomeScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "NARRATED BY ${featuredHadith.narrator.uppercase()} • ${featuredHadith.grade.uppercase()}",
+                    text = "Narrated by ${featuredHadith.narrator} · ${featuredHadith.grade}",
                     style = MaterialTheme.typography.labelSmall,
                     color = tokens.textMuted
                 )
@@ -665,106 +784,120 @@ fun HomeScreen(
 }
 
 @Composable
-private fun PrayerMatrixCell(
+private fun PrayerStripCell(
     name: String,
     arabicLabel: String?,
     time: String,
+    icon: ImageVector,
     isNext: Boolean,
+    isCurrent: Boolean,
     isCompleted: Boolean,
+    isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isCurrent: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     val tokens = AeroDeenThemeTokens.colors
     val compactTime = time.replace(" AM", "a").replace(" PM", "p")
+    val shortName = when (name) {
+        "Maghrib" -> "Magh"
+        else -> name
+    }
     Column(
         modifier = modifier
-            .defaultMinSize(minHeight = 68.dp)
+            .defaultMinSize(minWidth = 48.dp, minHeight = 76.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(
                 when {
-                    isNext -> tokens.signalRedContainer
-                    isCompleted -> MaterialTheme.colorScheme.surfaceVariant
+                    isNext -> tokens.accentContainer
+                    isSelected -> MaterialTheme.colorScheme.surfaceVariant
                     else -> MaterialTheme.colorScheme.background
                 }
             )
             .border(
-                width = 1.dp,
+                width = if (isSelected) 1.5.dp else 1.dp,
                 color = when {
-                    isNext -> tokens.signalRed
+                    isSelected -> tokens.accent
+                    isNext -> tokens.accent.copy(alpha = 0.65f)
                     isCurrent -> tokens.borderStrong
                     else -> tokens.borderSubtle
                 },
                 shape = RoundedCornerShape(12.dp)
             )
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+            .semantics { selected = isSelected }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 2.dp)
+            .testTag("home_prayer_cell_${name.lowercase()}"),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(
-                    when {
-                        isNext -> tokens.signalRed
-                        isCompleted || isCurrent -> MaterialTheme.colorScheme.onBackground
-                        else -> tokens.borderStrong
-                    }
-                )
-        )
+            modifier = Modifier.size(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (isCompleted) AeroDeenIcons.Check else icon,
+                contentDescription = if (isCompleted) "$name prayed" else name,
+                tint = when {
+                    isCompleted || isNext -> tokens.accent
+                    isCurrent -> MaterialTheme.colorScheme.onBackground
+                    else -> tokens.textMuted
+                },
+                modifier = Modifier.size(18.dp)
+            )
+        }
         Text(
-            text = arabicLabel ?: name.take(3).uppercase(),
+            text = arabicLabel ?: shortName,
             style = MaterialTheme.typography.labelSmall,
-            color = if (isNext) tokens.signalRed else tokens.textMuted,
-            maxLines = 1
+            color = if (isNext || isSelected) MaterialTheme.colorScheme.onBackground else tokens.textMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
         )
         Text(
             text = compactTime,
-            style = AeroDeenTypography.monoTabular.copy(fontSize = 11.sp),
+            style = AeroDeenTypography.monoTabular.copy(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+            textAlign = TextAlign.Center
         )
     }
 }
 
 @Composable
-private fun BentoToolTile(
-    index: String,
+private fun HomeToolTile(
     title: String,
     subtitle: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    accentDot: Boolean = false,
+    accentIcon: Boolean = false,
     testTag: String? = null,
     onClick: () -> Unit
 ) {
     val tokens = AeroDeenThemeTokens.colors
     AeroDeenCard(
-        modifier = modifier.let { if (testTag != null) it.testTag(testTag) else it },
+        modifier = modifier
+            .defaultMinSize(minHeight = 96.dp)
+            .let { if (testTag != null) it.testTag(testTag) else it },
         onClick = onClick,
         cornerRadius = 16.dp,
         contentPadding = PaddingValues(14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (accentIcon) tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = index,
-                style = AeroDeenTypography.monoTabular.copy(fontSize = 11.sp),
-                color = if (accentDot) tokens.signalRed else tokens.textMuted
-            )
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = if (accentIcon) tokens.accent else MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(20.dp)
             )
         }
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -776,40 +909,9 @@ private fun BentoToolTile(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = tokens.textMuted,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-@Composable
-private fun LiveClockReadout(
-    clockStateFlow: StateFlow<ClockTickState>?,
-    fallback: ClockTickState
-) {
-    val tokens = AeroDeenThemeTokens.colors
-    val clockState = clockStateFlow?.collectAsStateWithLifecycle()?.value ?: fallback
-    Row(
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = clockState.currentTimeText,
-            style = AeroDeenTypography.dotClockLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Column(modifier = Modifier.padding(bottom = 8.dp)) {
-            Text(
-                text = ":${clockState.currentSecondsText}",
-                style = AeroDeenTypography.monoLarge.copy(fontSize = 18.sp),
-                color = tokens.signalRed
-            )
-            Text(
-                text = clockState.currentPeriodText,
-                style = MaterialTheme.typography.labelMedium,
-                color = tokens.textMuted
-            )
-        }
     }
 }
 
@@ -831,17 +933,21 @@ private fun NextPrayerCountdownReadout(
     ) {
         Text(
             text = "-$countdown",
-            style = AeroDeenTypography.dotDisplayMedium.copy(fontSize = 36.sp),
-            color = MaterialTheme.colorScheme.onBackground
+            style = AeroDeenTypography.prayerCountdown,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = "ALL TIMES →",
-            style = MaterialTheme.typography.labelMedium,
-            color = tokens.signalRed
+            text = "${stringResource(R.string.home_all_times)} →",
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = tokens.accent,
+            maxLines = 1
         )
     }
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(12.dp))
     DotMatrixProgressBar(progress = progress, segments = 22)
 }
-

@@ -77,8 +77,8 @@ internal fun DailyPrayerScheduleDialog(
         1 -> stringResource(R.string.prayer_schedule_tomorrow)
         -1 -> stringResource(R.string.prayer_schedule_yesterday)
         else -> {
-            val signed = if (scheduleDay.dayOffset > 0) "+${scheduleDay.dayOffset}D" else "${scheduleDay.dayOffset}D"
-            "$signed • ${stringResource(R.string.prayer_schedule_jump_today).uppercase(Locale.US)}"
+            val signed = if (scheduleDay.dayOffset > 0) "+${scheduleDay.dayOffset}d" else "${scheduleDay.dayOffset}d"
+            "$signed · ${stringResource(R.string.prayer_schedule_jump_today)}"
         }
     }
 
@@ -130,8 +130,8 @@ internal fun DailyPrayerScheduleDialog(
                 ) {
                     Text(
                         text = relativeLabel,
-                        style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
-                        color = if (isToday) tokens.signalRed else tokens.textMuted,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (isToday) tokens.accent else tokens.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -179,11 +179,11 @@ internal fun DailyPrayerScheduleDialog(
                     Box(modifier = Modifier.testTag("schedule_source_badge")) {
                         DotMatrixBadge(
                             text = prayerSourceLabel(prayerTimes.source),
-                            accentRed = prayerTimes.source == PrayerTimeSource.API_LIVE
+                            accent = prayerTimes.source == PrayerTimeSource.API_LIVE
                         )
                     }
                     if (prayerTimes.isHighLatitudeAdjusted) {
-                        DotMatrixBadge(text = "HIGH LATITUDE: ${settings.highLatitudeRule.label}")
+                        DotMatrixBadge(text = "High latitude: ${settings.highLatitudeRule.label}")
                     }
                 }
                 if (settings.hasCoordinates) {
@@ -196,7 +196,7 @@ internal fun DailyPrayerScheduleDialog(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp,
-                                color = tokens.signalRed
+                                color = tokens.accent
                             )
                         } else {
                             Icon(
@@ -233,7 +233,7 @@ internal fun DailyPrayerScheduleDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (isNext) tokens.signalRedContainer
+                            if (isNext) tokens.accentContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .then(
@@ -257,26 +257,26 @@ internal fun DailyPrayerScheduleDialog(
                                     .size(6.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (isNext) tokens.signalRed
+                                        if (isNext) tokens.accent
                                         else MaterialTheme.colorScheme.onSurface
                                     )
                             )
                         }
                         Text(
-                            text = name.uppercase(Locale.US),
+                            text = name,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (isNext) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                            color = if (isNext) tokens.accent else MaterialTheme.colorScheme.onSurface
                         )
                         if (isNext) {
                             Text(
                                 text = stringResource(R.string.prayer_next_label),
-                                style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
-                                color = tokens.signalRed
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = tokens.accent
                             )
                         } else if (isCurrent) {
                             Text(
                                 text = stringResource(R.string.prayer_now_label),
-                                style = AeroDeenTypography.dotLabel.copy(fontSize = 9.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 color = tokens.textMuted
                             )
                         }
@@ -308,9 +308,12 @@ internal fun DailyPrayerScheduleDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = label.uppercase(Locale.US),
+                            text = label,
                             style = MaterialTheme.typography.labelSmall,
-                            color = tokens.textMuted
+                            color = tokens.textMuted,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = time,

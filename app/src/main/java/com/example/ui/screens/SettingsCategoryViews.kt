@@ -102,14 +102,6 @@ internal fun CategoryIntroHeader(category: SettingsCategory) {
         cornerRadius = 18.dp,
         contentPadding = PaddingValues(16.dp)
     ) {
-        Text(
-            text = "SECTION // ${category.indexLabel}",
-            style = AeroDeenTypography.dotLabel,
-            color = tokens.signalRed
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(thickness = 1.dp, color = tokens.borderSubtle)
-        Spacer(modifier = Modifier.height(12.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -118,14 +110,14 @@ internal fun CategoryIntroHeader(category: SettingsCategory) {
                 modifier = Modifier
                     .size(46.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(tokens.signalRedContainer)
-                    .border(1.dp, tokens.signalRed.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
+                    .background(tokens.accentContainer)
+                    .border(1.dp, tokens.accent.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = category.icon,
                     contentDescription = null,
-                    tint = tokens.signalRed,
+                    tint = tokens.accent,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -162,14 +154,14 @@ internal fun AppearanceCategoryContent(
 
         item {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
-                SectionMicroLabel("THEME MODE")
+                SectionMicroLabel("Theme mode")
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ThemeMode.entries.forEach { mode ->
-                        val label = if (mode == ThemeMode.SYSTEM) "SYSTEM DEFAULT" else "${mode.label.uppercase()} MODE"
+                        val label = if (mode == ThemeMode.SYSTEM) "System" else "${mode.label} mode"
                         SettingsPillButton(
                             label = label,
                             selected = settings.themeMode == mode,
@@ -185,10 +177,10 @@ internal fun AppearanceCategoryContent(
 
         item {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
-                SectionMicroLabel("APP DISPLAY PREFERENCES")
+                SectionMicroLabel("App display preferences")
                 Spacer(modifier = Modifier.height(10.dp))
                 SettingsInlineInputRow(
-                    label = "GREETING NAME",
+                    label = "Greeting name",
                     value = settings.userName,
                     onValueChange = { onUpdateSettings(settings.copy(userName = it)) },
                     placeholder = "Traveler",
@@ -220,13 +212,13 @@ internal fun PrayerCalculationCategoryContent(
             val methodSpec = PrayerCalculator.resolveCalculationMethod(settings.calculationMethod)
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SettingsActionRow(
-                    label = "PRAYER CALCULATION METHOD",
+                    label = "Prayer calculation method",
                     value = methodSpec.displayName,
                     onClick = { showMethodPicker = true },
                     modifier = Modifier.testTag("settings_calculation_method_button")
                 )
                 Text(
-                    text = "${methodSpec.summary} • ${methodSpec.region}",
+                    text = "${methodSpec.summary} · ${methodSpec.region}",
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.textMuted
                 )
@@ -235,7 +227,7 @@ internal fun PrayerCalculationCategoryContent(
                 DotMatrixDivider()
                 Spacer(modifier = Modifier.height(12.dp))
 
-                SectionMicroLabel("ASR MADHAB (JURISTIC SCHOOL)")
+                SectionMicroLabel("Asr madhab (juristic school)")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -243,7 +235,7 @@ internal fun PrayerCalculationCategoryContent(
                 ) {
                     MADHAB_OPTIONS.forEach { option ->
                         SettingsPillButton(
-                            label = option.uppercase(),
+                            label = option,
                             selected = settings.madhab.equals(option, ignoreCase = true),
                             onClick = { onUpdateSettings(settings.copy(madhab = option)) },
                             modifier = Modifier.weight(1f)
@@ -255,7 +247,7 @@ internal fun PrayerCalculationCategoryContent(
                 DotMatrixDivider()
                 Spacer(modifier = Modifier.height(12.dp))
 
-                SectionMicroLabel("HIGH LATITUDE ADJUSTMENT")
+                SectionMicroLabel("High latitude adjustment")
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Applies automatically above 48° latitude when twilight is absent or exceeds the selected night portion.",
@@ -269,7 +261,7 @@ internal fun PrayerCalculationCategoryContent(
                 ) {
                     HighLatitudeRule.entries.forEach { rule ->
                         SettingsPillButton(
-                            label = rule.label.uppercase(),
+                            label = rule.label,
                             selected = settings.highLatitudeRule == rule,
                             onClick = { onUpdateSettings(settings.copy(highLatitudeRule = rule)) },
                             modifier = Modifier.weight(1f)
@@ -297,7 +289,7 @@ internal fun PrayerCalculationCategoryContent(
         val currentSpec = PrayerCalculator.resolveCalculationMethod(settings.calculationMethod)
         AeroDeenDialog(
             title = "Calculation Method",
-            subtitle = "FAJR & ISHA ANGLES",
+            subtitle = "Fajr & Isha angles",
             onDismissRequest = { showMethodPicker = false }
         ) {
             LazyColumn(
@@ -316,7 +308,7 @@ internal fun PrayerCalculationCategoryContent(
                             .defaultMinSize(minHeight = 52.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(
-                                if (isSelected) tokens.signalRedContainer
+                                if (isSelected) tokens.accentContainer
                                 else MaterialTheme.colorScheme.surfaceVariant
                             )
                             .clickable {
@@ -331,10 +323,10 @@ internal fun PrayerCalculationCategoryContent(
                             Text(
                                 text = spec.displayName,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${spec.summary} • ${spec.region}",
+                                text = "${spec.summary} · ${spec.region}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = tokens.textMuted,
                                 maxLines = 2,
@@ -346,7 +338,7 @@ internal fun PrayerCalculationCategoryContent(
                             Icon(
                                 imageVector = AeroDeenIcons.Check,
                                 contentDescription = "Selected",
-                                tint = tokens.signalRed,
+                                tint = tokens.accent,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -379,7 +371,7 @@ internal fun QuranCategoryContent(
 
         item {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
-                SectionMicroLabel("QURAN SCRIPT SELECTION")
+                SectionMicroLabel("Quran script selection")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -389,7 +381,7 @@ internal fun QuranCategoryContent(
                         .filter { it != QuranScriptStyle.INDOPAK }
                         .forEach { style ->
                             SettingsPillButton(
-                                label = style.label.uppercase(),
+                                label = style.label,
                                 selected = settings.quranScript == style,
                                 onClick = { onUpdateSettings(settings.copy(quranScript = style)) },
                                 modifier = Modifier.weight(1f)
@@ -406,8 +398,8 @@ internal fun QuranCategoryContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SectionMicroLabel("ARABIC FONT SIZE")
-                    DotMatrixBadge(text = "${settings.fontSize}", accentRed = true)
+                    SectionMicroLabel("Arabic font size")
+                    DotMatrixBadge(text = "${settings.fontSize}", accent = true)
                 }
                 Slider(
                     value = settings.fontSize.toFloat().coerceIn(20f, 38f),
@@ -417,8 +409,8 @@ internal fun QuranCategoryContent(
                     valueRange = 20f..38f,
                     steps = 8,
                     colors = SliderDefaults.colors(
-                        thumbColor = tokens.signalRed,
-                        activeTrackColor = tokens.signalRed,
+                        thumbColor = tokens.accent,
+                        activeTrackColor = tokens.accent,
                         inactiveTrackColor = tokens.borderSubtle
                     )
                 )
@@ -452,9 +444,9 @@ internal fun QuranCategoryContent(
         item {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SettingsActionRow(
-                    label = "TRANSLATION SOURCE",
+                    label = "Translation source",
                     value = selectedEdition.author,
-                    subtitle = "${selectedEdition.languageName} • ${if (selectedEdition.isBundled) "Offline ready" else "Online"} • Player & reader",
+                    subtitle = "${selectedEdition.languageName} · ${if (selectedEdition.isBundled) "Offline ready" else "Online"} · Player & reader",
                     onClick = { showTranslationPicker = true },
                     modifier = Modifier.testTag("settings_translation_source_button")
                 )
@@ -532,7 +524,7 @@ internal fun LanguageRegionCategoryContent(
 
         item {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
-                SectionMicroLabel("APP LANGUAGE")
+                SectionMicroLabel("App language")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -540,7 +532,7 @@ internal fun LanguageRegionCategoryContent(
                 ) {
                     APP_LANGUAGES.forEach { lang ->
                         SettingsPillButton(
-                            label = lang.uppercase(),
+                            label = lang,
                             selected = settings.appLanguage == lang,
                             onClick = { onUpdateSettings(settings.copy(appLanguage = lang)) },
                             modifier = Modifier.weight(1f)
@@ -557,9 +549,9 @@ internal fun LanguageRegionCategoryContent(
                 )
                 DotMatrixDivider()
                 SettingsActionRow(
-                    label = "TRANSLATION SOURCE",
+                    label = "Translation source",
                     value = selectedEdition.author,
-                    subtitle = "${selectedEdition.languageName} • ${if (selectedEdition.isBundled) "Offline ready" else "Online"}",
+                    subtitle = "${selectedEdition.languageName} · ${if (selectedEdition.isBundled) "Offline ready" else "Online"}",
                     onClick = { showTranslationPicker = true },
                     modifier = Modifier.testTag("settings_language_translation_source_button")
                 )
@@ -568,7 +560,7 @@ internal fun LanguageRegionCategoryContent(
 
         item {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
-                SectionMicroLabel("DATE FORMAT")
+                SectionMicroLabel("Date format")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -576,7 +568,7 @@ internal fun LanguageRegionCategoryContent(
                 ) {
                     DateFormatOption.entries.forEach { option ->
                         SettingsPillButton(
-                            label = option.label.uppercase(),
+                            label = option.label,
                             selected = settings.dateFormat == option,
                             onClick = { onUpdateSettings(settings.copy(dateFormat = option)) },
                             modifier = Modifier.weight(1f)
@@ -588,20 +580,20 @@ internal fun LanguageRegionCategoryContent(
                 DotMatrixDivider()
                 Spacer(modifier = Modifier.height(12.dp))
 
-                SectionMicroLabel("TIME FORMAT")
+                SectionMicroLabel("Time format")
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     SettingsPillButton(
-                        label = "12-HOUR (AM/PM)",
+                        label = "12-hour (AM/PM)",
                         selected = !settings.use24HourFormat,
                         onClick = { onUpdateSettings(settings.copy(use24HourFormat = false)) },
                         modifier = Modifier.weight(1f)
                     )
                     SettingsPillButton(
-                        label = "24-HOUR (HH:MM)",
+                        label = "24-hour (HH:mm)",
                         selected = settings.use24HourFormat,
                         onClick = { onUpdateSettings(settings.copy(use24HourFormat = true)) },
                         modifier = Modifier.weight(1f)
@@ -659,27 +651,26 @@ internal fun AboutCategoryContent(
                         Text(
                             text = "Find Peace. Live Islam.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = tokens.signalRed
+                            color = tokens.accent
                         )
                     }
                     DotMatrixBadge(
-                        text = "v${BuildConfig.VERSION_NAME}",
-                        accentRed = false
+                        text = "v${BuildConfig.VERSION_NAME}"
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 DotMatrixDivider()
                 Spacer(modifier = Modifier.height(12.dp))
-                AboutMetaRow("APP VERSION", BuildConfig.VERSION_NAME)
+                AboutMetaRow("App version", BuildConfig.VERSION_NAME)
                 Spacer(modifier = Modifier.height(8.dp))
-                AboutMetaRow("CREATED BY", "AeroDeen Studio")
+                AboutMetaRow("Created by", "AeroDeen Studio")
             }
         }
 
         item(key = "about_actions") {
             AeroDeenCard(cornerRadius = 16.dp, contentPadding = PaddingValues(16.dp)) {
                 SettingsActionRow(
-                    label = "TERMS & CONDITIONS",
+                    label = "Terms & conditions",
                     value = "View",
                     onClick = { showTermsDialog = true }
                 )
@@ -700,7 +691,7 @@ internal fun AboutCategoryContent(
     if (showTermsDialog) {
         AeroDeenDialog(
             title = "Terms & Conditions",
-            subtitle = "AERODEEN // USAGE NOTICE",
+            subtitle = "Usage notice",
             onDismissRequest = { showTermsDialog = false }
         ) {
             Text(
@@ -722,7 +713,7 @@ private fun AboutMetaRow(label: String, value: String) {
     ) {
         Text(
             text = label,
-            style = AeroDeenTypography.dotLabel,
+            style = MaterialTheme.typography.labelMedium,
             color = tokens.textMuted
         )
         Text(
@@ -737,7 +728,7 @@ private fun AboutMetaRow(label: String, value: String) {
 private fun SectionMicroLabel(text: String) {
     Text(
         text = text,
-        style = AeroDeenTypography.dotLabel,
+        style = MaterialTheme.typography.labelMedium,
         color = AeroDeenThemeTokens.colors.textMuted
     )
 }
@@ -769,9 +760,10 @@ private fun SettingsPillButton(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            style = MaterialTheme.typography.labelSmall,
             color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -802,7 +794,7 @@ private fun SettingsActionRow(
         ) {
             Text(
                 text = label,
-                style = AeroDeenTypography.dotLabel,
+                style = MaterialTheme.typography.labelMedium,
                 color = tokens.textMuted
             )
             if (!subtitle.isNullOrBlank()) {
@@ -874,8 +866,8 @@ private fun SettingsSwitchRow(
             onCheckedChange = onCheckedChange,
             modifier = if (switchTestTag != null) Modifier.testTag(switchTestTag) else Modifier,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                checkedTrackColor = tokens.signalRed,
+                checkedThumbColor = tokens.onAccent,
+                checkedTrackColor = tokens.accent,
                 uncheckedThumbColor = tokens.textMuted,
                 uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
@@ -952,12 +944,12 @@ private fun PrayerAlertsSettingsCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SectionMicroLabel("PRAYER ALARMS & ADHAN")
+            SectionMicroLabel("Prayer alarms & Adhan")
             DotMatrixBadge(
                 text = if (settings.prayerAlertsEnabled) {
-                    if (exactAlarmGranted) "EXACT ON" else "FLEXIBLE"
-                } else "OFF",
-                accentRed = settings.prayerAlertsEnabled
+                    if (exactAlarmGranted) "Exact on" else "Flexible"
+                } else "Off",
+                accent = settings.prayerAlertsEnabled
             )
         }
 
@@ -1002,8 +994,8 @@ private fun PrayerAlertsSettingsCard(
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
-                            text = "ALLOW EXACT ALARMS",
-                            style = AeroDeenTypography.dotLabel,
+                            text = "Allow exact alarms",
+                            style = MaterialTheme.typography.labelMedium,
                             color = tokens.signalRed
                         )
                         Text(
@@ -1036,7 +1028,7 @@ private fun PrayerAlertsSettingsCard(
             DotMatrixDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
-            SectionMicroLabel("ALERTED PRAYERS")
+            SectionMicroLabel("Alerted prayers")
             Spacer(modifier = Modifier.height(8.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -1046,7 +1038,7 @@ private fun PrayerAlertsSettingsCard(
                 PrayerAlarmScheduler.PRAYER_NAMES.forEach { prayer ->
                     val isEnabled = settings.enabledPrayerAlerts.contains(prayer)
                     SettingsPillButton(
-                        label = prayer.uppercase(),
+                        label = prayer,
                         selected = isEnabled,
                         onClick = {
                             val updated = settings.enabledPrayerAlerts.toMutableSet().apply {
@@ -1063,7 +1055,7 @@ private fun PrayerAlertsSettingsCard(
             DotMatrixDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
-            SectionMicroLabel("ADHAN ALERT STYLE")
+            SectionMicroLabel("Adhan alert style")
             Spacer(modifier = Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 AdhanAlertStyle.entries.forEach { style ->
@@ -1074,12 +1066,12 @@ private fun PrayerAlertsSettingsCard(
                             .defaultMinSize(minHeight = 52.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
-                                if (isSelected) tokens.signalRedContainer
+                                if (isSelected) tokens.accentContainer
                                 else MaterialTheme.colorScheme.surfaceVariant
                             )
                             .border(
                                 1.dp,
-                                if (isSelected) tokens.signalRed else tokens.borderSubtle,
+                                if (isSelected) tokens.accent else tokens.borderSubtle,
                                 RoundedCornerShape(12.dp)
                             )
                             .clickable {
@@ -1095,7 +1087,7 @@ private fun PrayerAlertsSettingsCard(
                             Text(
                                 text = style.label,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = style.description,
@@ -1107,7 +1099,7 @@ private fun PrayerAlertsSettingsCard(
                             Icon(
                                 imageVector = AeroDeenIcons.Check,
                                 contentDescription = "Selected",
-                                tint = tokens.signalRed,
+                                tint = tokens.accent,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1119,7 +1111,7 @@ private fun PrayerAlertsSettingsCard(
             DotMatrixDivider()
             Spacer(modifier = Modifier.height(12.dp))
 
-            SectionMicroLabel("ADVANCE REMINDER")
+            SectionMicroLabel("Advance reminder")
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Optionally send a gentle reminder before each prayer begins.",
@@ -1133,7 +1125,7 @@ private fun PrayerAlertsSettingsCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PrayerAlarmScheduler.LEAD_MINUTE_OPTIONS.forEach { mins ->
-                    val label = if (mins == 0) "AT TIME" else "${mins}M"
+                    val label = if (mins == 0) "At time" else "${mins}m"
                     SettingsPillButton(
                         label = label,
                         selected = settings.reminderLeadMinutes == mins,
@@ -1194,7 +1186,7 @@ private fun SettingsInlineInputRow(
     ) {
         Text(
             text = label,
-            style = AeroDeenTypography.dotLabel,
+            style = MaterialTheme.typography.labelMedium,
             color = tokens.textMuted,
             modifier = Modifier.padding(end = 12.dp)
         )
@@ -1221,7 +1213,7 @@ private fun SettingsInlineInputRow(
                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface
                 ),
-                cursorBrush = SolidColor(tokens.signalRed),
+                cursorBrush = SolidColor(tokens.accent),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(testTag)

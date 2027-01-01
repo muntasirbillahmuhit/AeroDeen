@@ -266,35 +266,45 @@ private fun MainNavigationShell(
                         label = "tabCrossfade"
                     ) { tab ->
                         when (tab) {
-                            "home" -> HomeScreen(
-                                uiState = uiState,
-                                clockStateFlow = viewModel.clockState,
-                                onNavigateTab = { currentTab = it },
-                                onTogglePrayer = { viewModel.togglePrayerChecked(it) },
-                                onToggleTheme = {
-                                    val next = if (uiState.settings.themeMode == ThemeMode.LIGHT) {
-                                        ThemeMode.DARK
-                                    } else {
-                                        ThemeMode.LIGHT
+                            "home" -> {
+                                val resumeSurah = remember(uiState.lastPlayedBookmark, surahs) {
+                                    uiState.lastPlayedBookmark?.let { bm ->
+                                        surahs.firstOrNull { it.number == bm.surahNumber }
                                     }
-                                    viewModel.updateSettings(uiState.settings.copy(themeMode = next))
-                                },
-                                onOpenPrayerSettings = {
-                                    pendingSettingsCategory = SettingsCategory.PRAYER_CALCULATION
-                                    currentTab = "settings"
-                                },
-                                onRefreshPrayerTimes = {
-                                    if (!uiState.settings.hasCoordinates || !LocationHelper.hasLocationPermission(context)) {
-                                        requestDeviceLocation()
-                                    } else {
-                                        viewModel.refreshPrayerTimesAndLocation()
-                                    }
-                                },
-                                scheduleDayState = scheduleDayState,
-                                onSelectScheduleDayOffset = { viewModel.loadScheduleDay(it) },
-                                onRefreshScheduleDay = { viewModel.loadScheduleDay(it, forceRefresh = true) },
-                                surahCount = surahs.size
-                            )
+                                }
+                                HomeScreen(
+                                    uiState = uiState,
+                                    clockStateFlow = viewModel.clockState,
+                                    onNavigateTab = { currentTab = it },
+                                    onTogglePrayer = { viewModel.togglePrayerChecked(it) },
+                                    onToggleTheme = {
+                                        val next = if (uiState.settings.themeMode == ThemeMode.LIGHT) {
+                                            ThemeMode.DARK
+                                        } else {
+                                            ThemeMode.LIGHT
+                                        }
+                                        viewModel.updateSettings(uiState.settings.copy(themeMode = next))
+                                    },
+                                    onOpenPrayerSettings = {
+                                        pendingSettingsCategory = SettingsCategory.PRAYER_CALCULATION
+                                        currentTab = "settings"
+                                    },
+                                    onRefreshPrayerTimes = {
+                                        if (!uiState.settings.hasCoordinates || !LocationHelper.hasLocationPermission(context)) {
+                                            requestDeviceLocation()
+                                        } else {
+                                            viewModel.refreshPrayerTimesAndLocation()
+                                        }
+                                    },
+                                    onResumeLastPlayed = { viewModel.resumeLastPlayed() },
+                                    resumeSurahName = resumeSurah?.englishName,
+                                    resumeSurahTotalAyahs = resumeSurah?.numberOfAyahs,
+                                    scheduleDayState = scheduleDayState,
+                                    onSelectScheduleDayOffset = { viewModel.loadScheduleDay(it) },
+                                    onRefreshScheduleDay = { viewModel.loadScheduleDay(it, forceRefresh = true) },
+                                    surahCount = surahs.size
+                                )
+                            }
                             "quran" -> QuranScreen(
                                 surahs = surahs,
                                 settings = uiState.settings,

@@ -120,7 +120,7 @@ class AeroDeenRobolectricTest {
         composeRule.onNodeWithTag("tool_tracker_view").assertIsDisplayed()
         composeRule.onNodeWithTag("tracker_row_fajr").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("1 / 5 PRAYED").assertIsDisplayed()
+        composeRule.onNodeWithText("1 / 5 prayed").assertIsDisplayed()
 
         // Back to Tools Hub -> Zakat Calculator
         composeRule.onNodeWithTag("topbar_back_button").performClick()
@@ -150,7 +150,7 @@ class AeroDeenRobolectricTest {
         composeRule.onNodeWithTag("topbar_back_button").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("settings_category_list").assertIsDisplayed()
-        composeRule.onNodeWithText("05 // CATEGORIES").assertExists()
+        composeRule.onNodeWithText("Categories").assertExists()
         composeRule.onNodeWithText("SYSTEM MODULES", substring = true).assertDoesNotExist()
         assertEquals(5, com.example.ui.screens.SettingsCategory.entries.size)
         composeRule.onNodeWithTag("settings_category_location").assertDoesNotExist()
@@ -533,7 +533,7 @@ class AeroDeenRobolectricTest {
 
         composeRule.onNodeWithTag("player_select_translators_button").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("SINGLE TRANSLATION • 8 SOURCES").assertExists()
+        composeRule.onNodeWithText("Single translation · 8 sources").assertExists()
         composeRule.onNodeWithTag("translator_lang_filter_all").assertExists()
         composeRule.onNodeWithTag("translator_lang_filter_bn").assertExists()
         composeRule.onNodeWithTag("translator_lang_filter_en").assertExists()
@@ -580,14 +580,14 @@ class AeroDeenRobolectricTest {
         assertEquals(2, viewModel.translationsState.value.ayahNumberInSurah)
         assertEquals("muhiuddin", viewModel.translationsState.value.selectedKey)
         org.junit.Assert.assertTrue(viewModel.translationsState.value.items.size <= 1)
-        composeRule.onNodeWithText("AYAH 1:2").assertExists()
+        composeRule.onNodeWithText("Ayah 1:2").assertExists()
 
         composeRule.onNodeWithTag("player_next_button").performClick()
         composeRule.mainClock.advanceTimeBy(300L)
         composeRule.waitForIdle()
         assertEquals(3, viewModel.recitationState.value.currentAyahInSurah)
         assertEquals(3, viewModel.translationsState.value.ayahNumberInSurah)
-        composeRule.onNodeWithText("AYAH 1:3").assertExists()
+        composeRule.onNodeWithText("Ayah 1:3").assertExists()
 
         // 10. Switch translation source from Settings -> Quran Preferences while audio keeps playing
         composeRule.onNodeWithTag("full_player_collapse_button").performClick()
@@ -602,7 +602,7 @@ class AeroDeenRobolectricTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("settings_translation_source_button").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("SINGLE TRANSLATION • 8 SOURCES").assertExists()
+        composeRule.onNodeWithText("Single translation · 8 sources").assertExists()
         composeRule.onNodeWithTag("translator_lang_filter_ur").assertDoesNotExist()
         composeRule.onNodeWithTag("translator_option_ur_jalandhry").assertDoesNotExist()
         composeRule.onNodeWithTag("translator_picker_list").performScrollToKey("clear_quran")
@@ -819,7 +819,7 @@ class AeroDeenRobolectricTest {
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("home_use_gps_button").assertDoesNotExist()
             composeRule.onNodeWithTag("home_location_chip").assertDoesNotExist()
-            composeRule.onNodeWithTag("home_screen").performScrollToIndex(2)
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_hero_card")
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("home_next_prayer_card").performClick()
             composeRule.waitForIdle()
@@ -1020,33 +1020,35 @@ class AeroDeenRobolectricTest {
                 }
             }
             composeRule.waitForIdle()
-            composeRule.onNodeWithTag("home_screen").performScrollToIndex(2)
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_prayer_strip")
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("home_refresh_prayers_button").assertExists()
-            composeRule.onNodeWithTag("home_prayer_source_label").assertTextEquals("SAVED")
+            composeRule.onNodeWithTag("home_prayer_source_label").assertTextEquals("Saved")
             composeRule.onNodeWithText("API", substring = true).assertDoesNotExist()
             composeRule.onNodeWithText("Aladhan", substring = true, ignoreCase = true).assertDoesNotExist()
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_hero_card")
+            composeRule.waitForIdle()
             composeRule.onNodeWithTag("home_next_prayer_card").performClick()
             composeRule.waitForIdle()
 
             composeRule.onNodeWithTag("schedule_source_badge").assertExists()
-            composeRule.onNode(hasText("SAVED") and hasAnyAncestor(isDialog())).assertExists()
+            composeRule.onNode(hasText("Saved") and hasAnyAncestor(isDialog())).assertExists()
             composeRule.onNode(hasText("API", substring = true) and hasAnyAncestor(isDialog())).assertDoesNotExist()
-            composeRule.onNodeWithText("TODAY").assertIsDisplayed()
+            composeRule.onNodeWithText("Today").assertIsDisplayed()
             composeRule.onNode(hasText("05:17") and hasAnyAncestor(isDialog())).assertExists()
-            composeRule.onNodeWithText("FIRST THIRD OF NIGHT").assertExists()
+            composeRule.onNodeWithText("First Third of Night").assertExists()
 
             // Navigate to tomorrow and verify cached tomorrow Fajr (05:18)
             composeRule.onNodeWithTag("schedule_next_day_button").performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithText("TOMORROW").assertIsDisplayed()
+            composeRule.onNodeWithText("Tomorrow").assertIsDisplayed()
             composeRule.onNode(hasText("05:18") and hasAnyAncestor(isDialog())).assertExists()
             assertEquals("05:18", viewModel.scheduleDayState.value.prayerTimes.fajr)
 
             // Navigate back to today
             composeRule.onNodeWithTag("schedule_prev_day_button").performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithText("TODAY").assertIsDisplayed()
+            composeRule.onNodeWithText("Today").assertIsDisplayed()
             assertEquals("05:17", viewModel.scheduleDayState.value.prayerTimes.fajr)
         } finally {
             prayerRepo.clearCache()
@@ -1104,8 +1106,8 @@ class AeroDeenRobolectricTest {
             composeRule.onNodeWithTag("quran_resume_card").assertIsDisplayed()
             composeRule.onNodeWithTag("quran_resume_play_button").assertIsDisplayed()
 
-            // Switch to SAVED tab -> dedicated Bookmarks list displays individual saved ayahs
-            composeRule.onNodeWithText("SAVED (2)").performClick()
+            // Switch to Saved tab -> dedicated Bookmarks list displays individual saved ayahs
+            composeRule.onNodeWithText("Saved (2)").performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("quran_bookmarks_list").assertIsDisplayed()
             composeRule.onNodeWithTag("bookmark_item_1_2").assertIsDisplayed()
@@ -1115,7 +1117,7 @@ class AeroDeenRobolectricTest {
             composeRule.onNodeWithTag("bookmark_remove_1_2").performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("bookmark_item_1_2").assertDoesNotExist()
-            composeRule.onNodeWithText("SAVED (1)").assertExists()
+            composeRule.onNodeWithText("Saved (1)").assertExists()
 
             // Tap remaining bookmark 2:255 -> opens Surah 2 detail view
             composeRule.onNodeWithTag("bookmark_item_2_255").performClick()
@@ -1172,7 +1174,7 @@ class AeroDeenRobolectricTest {
 
             composeRule.onNodeWithTag("tracker_30_day_calendar").performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithTag("tracker_selected_day_label").assertIsDisplayed()
-            composeRule.onNodeWithText("30-DAY STREAK // STATS").assertIsDisplayed()
+            composeRule.onNodeWithText("30-day streak stats").assertIsDisplayed()
         } finally {
             prefsRepo.clearAllData()
         }
@@ -1402,6 +1404,100 @@ class AeroDeenRobolectricTest {
             composeRule.onNodeWithTag("preview_adhan_alert_button").performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText("Aladhan", substring = true, ignoreCase = true).assertDoesNotExist()
             composeRule.onNodeWithText("API", substring = true).assertDoesNotExist()
+        } finally {
+            prefsRepo.clearAllData()
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h780dp-mdpi")
+    fun `theme accent tokens home prayer strip explicit toggle and continue listening work at 360dp 1_3x scale`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val prefsRepo = com.example.data.PreferencesRepository(app)
+        prefsRepo.clearAllData()
+        try {
+            prefsRepo.saveSettings(com.example.data.UserSettings(onboardingCompleted = true))
+            val viewModel = AeroDeenViewModel(app)
+
+            var darkSecondary = androidx.compose.ui.graphics.Color.Unspecified
+            var lightSecondary = androidx.compose.ui.graphics.Color.Unspecified
+            var darkAccentContainer = androidx.compose.ui.graphics.Color.Unspecified
+            var lightAccentContainer = androidx.compose.ui.graphics.Color.Unspecified
+
+            composeRule.setContent {
+                val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+                val scaledDensity = androidx.compose.ui.unit.Density(
+                    density = baseDensity.density,
+                    fontScale = 1.3f
+                )
+                AeroDeenTheme(themeMode = com.example.data.ThemeMode.DARK) {
+                    darkSecondary = androidx.compose.material3.MaterialTheme.colorScheme.secondary
+                    darkAccentContainer = com.example.ui.theme.AeroDeenThemeTokens.colors.accentContainer
+                }
+                AeroDeenTheme(themeMode = com.example.data.ThemeMode.LIGHT) {
+                    lightSecondary = androidx.compose.material3.MaterialTheme.colorScheme.secondary
+                    lightAccentContainer = com.example.ui.theme.AeroDeenThemeTokens.colors.accentContainer
+                }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides scaledDensity
+                ) {
+                    val state by viewModel.uiState.collectAsState()
+                    AeroDeenTheme(themeMode = state.settings.themeMode) {
+                        AeroDeenAppRoot(
+                            viewModel = viewModel,
+                            uiState = state,
+                            skipSplashForTest = true
+                        )
+                    }
+                }
+            }
+            composeRule.waitForIdle()
+
+            assertEquals(androidx.compose.ui.graphics.Color(0xFF34D399), darkSecondary)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFF0F2A20), darkAccentContainer)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFF047857), lightSecondary)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFE3F3EC), lightAccentContainer)
+
+            // Without bookmark, Continue listening card is hidden
+            composeRule.onNodeWithTag("home_continue_listening_card").assertDoesNotExist()
+
+            // Tapping a prayer cell selects it WITHOUT silently toggling completion
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_prayer_strip")
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_prayer_cell_fajr").performClick()
+            composeRule.waitForIdle()
+            assertFalse(viewModel.uiState.value.prayerChecked["Fajr"] == true)
+            composeRule.onNodeWithText("Mark prayed").assertIsDisplayed()
+
+            // Explicit action marks Fajr prayed and flips label to Undo
+            composeRule.onNodeWithTag("home_prayer_toggle_button").performClick()
+            composeRule.waitForIdle()
+            org.junit.Assert.assertTrue(viewModel.uiState.value.prayerChecked["Fajr"] == true)
+            composeRule.onNodeWithText("Undo").assertIsDisplayed()
+
+            // Tapping Undo unchecks Fajr again
+            composeRule.onNodeWithTag("home_prayer_toggle_button").performClick()
+            composeRule.waitForIdle()
+            assertFalse(viewModel.uiState.value.prayerChecked["Fajr"] == true)
+
+            // Tools screen renders two groups without numbers
+            composeRule.onNodeWithTag("nav_tools").performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText("Read").assertIsDisplayed()
+            composeRule.onNodeWithText("Practice").assertIsDisplayed()
+            composeRule.onNodeWithText("Hijri Events").assertExists()
+
+            // Bookmark present -> Continue listening card appears on Home
+            composeRule.runOnIdle {
+                viewModel.playSurah(1, 3)
+            }
+            composeRule.waitUntil(timeoutMillis = 5_000L) {
+                viewModel.uiState.value.lastPlayedBookmark != null
+            }
+            composeRule.onNodeWithTag("nav_home").performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_continue_listening")
+            composeRule.onNodeWithTag("home_continue_listening_card").assertIsDisplayed()
         } finally {
             prefsRepo.clearAllData()
         }

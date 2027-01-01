@@ -24,9 +24,9 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = AeroDeenColors.PureBlack,
     primaryContainer = AeroDeenColors.ElevatedCharcoal,
     onPrimaryContainer = AeroDeenColors.OffWhite,
-    secondary = AeroDeenColors.SignalRed,
-    onSecondary = AeroDeenColors.PureWhite,
-    secondaryContainer = AeroDeenColors.SignalRedSoftDark,
+    secondary = AeroDeenColors.AccentDark,
+    onSecondary = AeroDeenColors.PureBlack,
+    secondaryContainer = AeroDeenColors.AccentContainerDark,
     onSecondaryContainer = AeroDeenColors.OffWhite,
     tertiary = AeroDeenColors.ConcreteGray,
     onTertiary = AeroDeenColors.PureBlack,
@@ -47,9 +47,9 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = AeroDeenColors.OffWhite,
     primaryContainer = AeroDeenColors.LightSurfaceVariant,
     onPrimaryContainer = AeroDeenColors.PureBlack,
-    secondary = AeroDeenColors.SignalRed,
+    secondary = AeroDeenColors.AccentLight,
     onSecondary = AeroDeenColors.PureWhite,
-    secondaryContainer = AeroDeenColors.SignalRedSoftLight,
+    secondaryContainer = AeroDeenColors.AccentContainerLight,
     onSecondaryContainer = AeroDeenColors.PureBlack,
     tertiary = AeroDeenColors.MutedGrayLight,
     onTertiary = AeroDeenColors.PureWhite,
@@ -66,6 +66,9 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val DarkExtendedColors = AeroDeenExtendedColors(
+    accent = AeroDeenColors.AccentDark,
+    onAccent = AeroDeenColors.PureBlack,
+    accentContainer = AeroDeenColors.AccentContainerDark,
     signalRed = AeroDeenColors.SignalRed,
     signalRedContainer = AeroDeenColors.SignalRedSoftDark,
     borderSubtle = AeroDeenColors.SubtleDarkBorder,
@@ -77,6 +80,9 @@ private val DarkExtendedColors = AeroDeenExtendedColors(
 )
 
 private val LightExtendedColors = AeroDeenExtendedColors(
+    accent = AeroDeenColors.AccentLight,
+    onAccent = AeroDeenColors.PureWhite,
+    accentContainer = AeroDeenColors.AccentContainerLight,
     signalRed = AeroDeenColors.SignalRed,
     signalRedContainer = AeroDeenColors.SignalRedSoftLight,
     borderSubtle = AeroDeenColors.SubtleLightBorder,

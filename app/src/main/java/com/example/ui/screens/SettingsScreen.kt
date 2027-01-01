@@ -70,8 +70,7 @@ fun SettingsScreen(
     ) {
         AeroDeenTopBar(
             title = selectedCategory?.title ?: "Settings",
-            subtitle = selectedCategory?.let { "SETTINGS // ${it.indexLabel}" }
-                ?: "AERODEEN // CATEGORIES",
+            subtitle = selectedCategory?.let { "Settings" } ?: "Preferences",
             onBackClick = selectedCategory?.let { { selectedCategory = null } }
         )
 
@@ -146,8 +145,8 @@ private fun SettingsCategoryList(
     ) {
         item(key = "settings_module_banner") {
             Text(
-                text = "${categories.size.toString().padStart(2, '0')} // CATEGORIES",
-                style = AeroDeenTypography.dotLabel,
+                text = "Categories",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = tokens.textMuted,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
             )
@@ -230,12 +229,6 @@ private fun SettingsCategoryCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = category.indexLabel,
-                    style = AeroDeenTypography.dotLabel,
-                    color = tokens.signalRed
-                )
-                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = category.title,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

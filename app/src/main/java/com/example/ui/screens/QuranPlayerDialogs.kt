@@ -73,7 +73,7 @@ fun TranslatorPickerDialog(
 
     AeroDeenDialog(
         title = "Translation Source",
-        subtitle = "SINGLE TRANSLATION • ${supportedEditions.size} SOURCES",
+        subtitle = "Single translation · ${supportedEditions.size} sources",
         onDismissRequest = onDismiss,
         dismissText = "Close"
     ) {
@@ -117,7 +117,7 @@ fun TranslatorPickerDialog(
                     ) {
                         Text(
                             text = label,
-                            style = AeroDeenTypography.dotLabel.copy(fontSize = 10.sp),
+                            style = MaterialTheme.typography.labelSmall,
                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -140,12 +140,12 @@ fun TranslatorPickerDialog(
                         .defaultMinSize(minHeight = 56.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSelected) tokens.signalRedContainer
+                            if (isSelected) tokens.accentContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .border(
                             1.dp,
-                            if (isSelected) tokens.signalRed.copy(alpha = 0.6f) else tokens.borderSubtle,
+                            if (isSelected) tokens.accent.copy(alpha = 0.6f) else tokens.borderSubtle,
                             RoundedCornerShape(12.dp)
                         )
                         .clickable(
@@ -164,7 +164,7 @@ fun TranslatorPickerDialog(
                         Text(
                             text = edition.author,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -177,17 +177,17 @@ fun TranslatorPickerDialog(
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(MaterialTheme.colorScheme.surface)
                                     .border(1.dp, tokens.borderSubtle, RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 5.dp, vertical = 1.dp)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = edition.languageName.uppercase(),
-                                    style = AeroDeenTypography.dotLabel.copy(fontSize = 8.sp),
-                                    color = if (isSelected) tokens.signalRed else tokens.textMuted
+                                    text = edition.languageName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isSelected) tokens.accent else tokens.textMuted
                                 )
                             }
                             Text(
-                                text = if (edition.isBundled) "OFFLINE READY" else "ONLINE",
-                                style = AeroDeenTypography.dotLabel.copy(fontSize = 8.sp),
+                                text = if (edition.isBundled) "Offline ready" else "Online",
+                                style = MaterialTheme.typography.labelSmall,
                                 color = tokens.textMuted
                             )
                         }
@@ -197,7 +197,7 @@ fun TranslatorPickerDialog(
                         selected = isSelected,
                         onClick = null,
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = tokens.signalRed,
+                            selectedColor = tokens.accent,
                             unselectedColor = tokens.textMuted
                         ),
                         modifier = Modifier.padding(4.dp)
@@ -218,7 +218,7 @@ fun TafsirPickerDialog(
     val tokens = AeroDeenThemeTokens.colors
     AeroDeenDialog(
         title = "Select Tafsir Book",
-        subtitle = "AUTHENTIC QURAN EXPLANATION",
+        subtitle = "Authentic Quran explanation",
         onDismissRequest = onDismiss
     ) {
         LazyColumn(
@@ -236,12 +236,12 @@ fun TafsirPickerDialog(
                         .defaultMinSize(minHeight = 52.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSelected) tokens.signalRedContainer
+                            if (isSelected) tokens.accentContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .border(
                             1.dp,
-                            if (isSelected) tokens.signalRed.copy(alpha = 0.6f) else tokens.borderSubtle,
+                            if (isSelected) tokens.accent.copy(alpha = 0.6f) else tokens.borderSubtle,
                             RoundedCornerShape(12.dp)
                         )
                         .clickable { onSelect(source.id) }
@@ -258,18 +258,18 @@ fun TafsirPickerDialog(
                             Text(
                                 text = source.name,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
                             )
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(4.dp))
-                                    .background(if (source.language == "bn") tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant)
-                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                                    .background(if (source.language == "bn") tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = source.language.uppercase(),
-                                    style = AeroDeenTypography.dotLabel.copy(fontSize = 8.sp),
-                                    color = if (source.language == "bn") tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (source.language == "bn") tokens.accent else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -283,7 +283,7 @@ fun TafsirPickerDialog(
                         Icon(
                             imageVector = AeroDeenIcons.Check,
                             contentDescription = "Selected",
-                            tint = tokens.signalRed,
+                            tint = tokens.accent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -303,7 +303,7 @@ fun ReciterPickerDialog(
     val tokens = AeroDeenThemeTokens.colors
     AeroDeenDialog(
         title = "Select Qari",
-        subtitle = "QURAN RECITER VOICE",
+        subtitle = "Quran reciter voice",
         onDismissRequest = onDismiss
     ) {
         LazyColumn(
@@ -320,12 +320,12 @@ fun ReciterPickerDialog(
                         .defaultMinSize(minHeight = 52.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSelected) tokens.signalRedContainer
+                            if (isSelected) tokens.accentContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .border(
                             1.dp,
-                            if (isSelected) tokens.signalRed.copy(alpha = 0.6f) else tokens.borderSubtle,
+                            if (isSelected) tokens.accent.copy(alpha = 0.6f) else tokens.borderSubtle,
                             RoundedCornerShape(12.dp)
                         )
                         .clickable { onSelect(reciter.id) }
@@ -338,10 +338,10 @@ fun ReciterPickerDialog(
                         Text(
                             text = reciter.name,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                            color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${reciter.arabicName} • ${reciter.style}",
+                            text = "${reciter.arabicName} · ${reciter.style}",
                             style = MaterialTheme.typography.labelSmall,
                             color = tokens.textMuted
                         )
@@ -350,7 +350,7 @@ fun ReciterPickerDialog(
                         Icon(
                             imageVector = AeroDeenIcons.Check,
                             contentDescription = "Selected",
-                            tint = tokens.signalRed,
+                            tint = tokens.accent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -380,7 +380,7 @@ fun SurahQuickPickerDialog(
 
     AeroDeenDialog(
         title = "Jump to Surah",
-        subtitle = "${surahs.size} SURAHS",
+        subtitle = "${surahs.size} surahs",
         onDismissRequest = onDismiss
     ) {
         AeroDeenTextField(
@@ -402,7 +402,7 @@ fun SurahQuickPickerDialog(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant)
+                        .background(if (isSelected) tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { onSelect(surah.number) }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -411,7 +411,7 @@ fun SurahQuickPickerDialog(
                     Text(
                         text = "${surah.number.toString().padStart(3, '0')}. ${surah.englishName}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                        color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = surah.name,
@@ -434,7 +434,7 @@ fun AyahQuickPickerDialog(
     val tokens = AeroDeenThemeTokens.colors
     AeroDeenDialog(
         title = "Select Ayah",
-        subtitle = "${surah.englishName.uppercase()} • ${surah.numberOfAyahs} AYAHS",
+        subtitle = "${surah.englishName} · ${surah.numberOfAyahs} ayahs",
         onDismissRequest = onDismiss
     ) {
         LazyColumn(
@@ -450,7 +450,7 @@ fun AyahQuickPickerDialog(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant)
+                        .background(if (isSelected) tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { onSelect(ayah.numberInSurah) }
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                         .testTag("jump_ayah_option_${ayah.numberInSurah}"),
@@ -460,7 +460,7 @@ fun AyahQuickPickerDialog(
                     Text(
                         text = "Ayah ${ayah.numberInSurah}",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+                        color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = ayah.text,

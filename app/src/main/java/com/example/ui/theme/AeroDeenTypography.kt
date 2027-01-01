@@ -61,28 +61,39 @@ object AeroDeenTypography {
         )
     }
 
-    val dotClockLarge = TextStyle(
+    val prayerCountdown = TextStyle(
         fontFamily = DotMatrixFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 56.sp,
-        lineHeight = 60.sp,
-        letterSpacing = (-1.5).sp
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
+        letterSpacing = 0.5.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val dotClockLarge = TextStyle(
+        fontFamily = SpaceGroteskFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 44.sp,
+        lineHeight = 50.sp,
+        letterSpacing = (-1.0).sp,
+        fontFeatureSettings = "tnum"
     )
 
     val dotDisplayMedium = TextStyle(
-        fontFamily = DotMatrixFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = 0.5.sp
+        fontFamily = SpaceGroteskFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.3).sp,
+        fontFeatureSettings = "tnum"
     )
 
     val dotLabel = TextStyle(
-        fontFamily = DotMatrixFontFamily,
-        fontWeight = FontWeight.Normal,
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        letterSpacing = 1.6.sp
+        letterSpacing = 0.2.sp
     )
 
     val monoTabular = TextStyle(
@@ -177,25 +188,25 @@ object AeroDeenTypography {
             lineHeight = 17.sp
         ),
         labelLarge = TextStyle(
-            fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-            letterSpacing = 0.8.sp
+            fontFamily = InterFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.1.sp
         ),
         labelMedium = TextStyle(
-            fontFamily = JetBrainsMonoFontFamily,
+            fontFamily = InterFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            lineHeight = 15.sp,
-            letterSpacing = 0.8.sp
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.2.sp
         ),
         labelSmall = TextStyle(
-            fontFamily = JetBrainsMonoFontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 10.sp,
-            lineHeight = 14.sp,
-            letterSpacing = 0.9.sp
+            fontFamily = InterFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.1.sp
         )
     )
 }
