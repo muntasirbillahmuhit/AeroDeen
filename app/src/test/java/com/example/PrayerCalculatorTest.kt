@@ -664,4 +664,98 @@ class PrayerCalculatorTest {
             assertTrue("Delta $delta out of bounds for heading $heading", delta in -180f..180f)
         }
     }
+
+    @Test
+    fun `countdown is never negative at prayer boundaries midnight or invalid inputs`() {
+        val times = PrayerTimeData(
+            fajr = "05:00",
+            sunrise = "06:20",
+            dhuhr = "12:00",
+            asr = "15:30",
+            maghrib = "18:00",
+            isha = "19:30",
+            date = "Tue, Dec 15, 2026",
+            hijriDate = "5 Rajab 1448 AH",
+            location = "Dhaka",
+            timezone = "Asia/Dhaka"
+        )
+        val tz = java.util.TimeZone.getTimeZone("Asia/Dhaka")
+        fun atTime(day: Int, hour: Int, min: Int, sec: Int): Date =
+            Calendar.getInstance(tz).apply {
+                clear()
+                set(2026, Calendar.DECEMBER, day, hour, min, sec)
+            }.time
+
+        // 1 second before Fajr
+        val beforeFajr = PrayerCalculator.getNextPrayer(times, atTime(15, 4, 59, 59))
+        assertEquals("Fajr", beforeFajr.name)
+        assertEquals("00:00:01", beforeFajr.countdown)
+        assertFalse(beforeFajr.countdown.startsWith("-"))
+
+        // Exact start of Fajr advances to Dhuhr with positive countdown
+        val exactFajr = PrayerCalculator.getNextPrayer(times, atTime(15, 5, 0, 0))
+        assertEquals("Dhuhr", exactFajr.name)
+        assertEquals("07:00:00", exactFajr.countdown)
+        assertFalse(exactFajr.countdown.startsWith("-"))
+
+        // 1 second before midnight rolls over cleanly to tomorrow's Fajr
+        val beforeMidnight = PrayerCalculator.getNextPrayer(times, atTime(15, 23, 59, 59), tomorrowFajr = "05:01")
+        assertEquals("Fajr", beforeMidnight.name)
+        assertEquals("05:01", beforeMidnight.time)
+        assertEquals("05:01:01", beforeMidnight.countdown)
+        assertFalse(beforeMidnight.countdown.startsWith("-"))
+
+        // Exact midnight
+        val atMidnight = PrayerCalculator.getNextPrayer(times, atTime(16, 0, 0, 0))
+        assertEquals("Fajr", atMidnight.name)
+        assertEquals("05:00:00", atMidnight.countdown)
+
+        // Malformed times are rejected cleanly without crashing
+        assertNull(PrayerCalculator.parseTimeToSeconds("25:00"))
+        assertNull(PrayerCalculator.parseTimeToSeconds("12:60"))
+        assertNull(PrayerCalculator.parseTimeToSeconds("13:00 PM"))
+        assertEquals(0, PrayerCalculator.parseTimeToSeconds("24:00"))
+        assertEquals(0, PrayerCalculator.parseTimeToSeconds("12:00 AM"))
+        assertEquals(12 * 3600, PrayerCalculator.parseTimeToSeconds("12:00 PM"))
+    }
+
+    @Test
+    fun `home display helpers produce time-based greetings islamic events and last updated text`() {
+        val helpers = com.example.data.HomeDisplayHelpers
+        assertEquals("Good morning, Ayesha", helpers.greetingForHour(6, "Ayesha", arabicEnabled = false))
+        assertEquals("Good afternoon, Ayesha", helpers.greetingForHour(13, "Ayesha", arabicEnabled = false))
+        assertEquals("Good evening, Ayesha", helpers.greetingForHour(18, "Ayesha", arabicEnabled = false))
+        assertEquals("Good night, Ayesha", helpers.greetingForHour(23, "Ayesha", arabicEnabled = false))
+        assertEquals("Good night, Traveler", helpers.greetingForHour(2, "   ", arabicEnabled = false))
+        assertTrue(helpers.greetingForHour(7, "Ayesha", arabicEnabled = true).contains("Ayesha"))
+
+        // Exact Hijri match for 1 Ramadan
+        val ramadanFirst = PrayerCalculator.buildHijriDateInfo(1, 9, 1448, "Wednesday")
+        val matched = helpers.findMatchingIslamicEvent(ramadanFirst)
+        assertNotNull(matched)
+        assertEquals("First Day of Ramadan", matched!!.title)
+
+        // Upcoming event after 2 Ramadan -> Laylat al-Qadr (27 Ramadan)
+        val ramadanSecond = PrayerCalculator.buildHijriDateInfo(2, 9, 1448, "Thursday")
+        assertNull(helpers.findMatchingIslamicEvent(ramadanSecond))
+        assertEquals("Laylat al-Qadr", helpers.findUpcomingIslamicEvent(ramadanSecond)?.title)
+
+        // Last updated formatting
+        val tz = java.util.TimeZone.getTimeZone("Asia/Dhaka")
+        val now = Calendar.getInstance(tz).apply {
+            clear()
+            set(2026, Calendar.DECEMBER, 15, 14, 0, 0)
+        }.timeInMillis
+        val sameDay = Calendar.getInstance(tz).apply {
+            clear()
+            set(2026, Calendar.DECEMBER, 15, 8, 15, 0)
+        }.timeInMillis
+        val yesterday = Calendar.getInstance(tz).apply {
+            clear()
+            set(2026, Calendar.DECEMBER, 14, 18, 40, 0)
+        }.timeInMillis
+        assertEquals("Updated 8:15 AM", helpers.formatLastUpdated(sameDay, now, "Asia/Dhaka", use24Hour = false))
+        assertEquals("Updated 08:15", helpers.formatLastUpdated(sameDay, now, "Asia/Dhaka", use24Hour = true))
+        assertEquals("Updated yesterday, 18:40", helpers.formatLastUpdated(yesterday, now, "Asia/Dhaka", use24Hour = true))
+    }
 }

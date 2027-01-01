@@ -40,7 +40,8 @@ data class ClockTickState(
     val currentSecondsText: String = "00",
     val currentPeriodText: String = "AM",
     val nextPrayerCountdown: String = "00:00:00",
-    val nextPrayerProgressFraction: Float = 0.5f
+    val nextPrayerProgressFraction: Float = 0.5f,
+    val hourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 )
 
 data class AeroDeenUiState(
@@ -52,6 +53,7 @@ data class AeroDeenUiState(
     val currentPrayerName: String = "",
     val isSyncingPrayerTimes: Boolean = false,
     val prayerSyncStatusNote: String? = null,
+    val lastPrayerSyncMillis: Long? = null,
     val prayerChecked: Map<String, Boolean> = mapOf(
         "Fajr" to false,
         "Dhuhr" to false,
@@ -172,6 +174,8 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
     private var clockTickerJob: Job? = null
     private var lastSyncedSignature: String? = null
     private var lastTickerDateKey: String = ""
+    private var isLocationFetchInFlight: Boolean = false
+    private var lastAutoLocationFetchMillis: Long = 0L
     private var catalogLoadDeferred: Deferred<List<Surah>>? = null
     private val inFlightTranslitSurahs = mutableSetOf<Int>()
 
@@ -647,7 +651,8 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
             currentSecondsText = clockParts.second,
             currentPeriodText = clockParts.third,
             nextPrayerCountdown = nextPrayer.countdown,
-            nextPrayerProgressFraction = nextPrayer.progressFraction
+            nextPrayerProgressFraction = nextPrayer.progressFraction,
+            hourOfDay = hourOfDay(now, deviceTz)
         )
     }
 
@@ -660,6 +665,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
         val nextPrayer = computeNextPrayer(settings, prayerTimes, now, altitude)
         val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
         val dateText = formatGregorianDate(now, deviceTz)
+        val lastSyncMillis = prayerTimes.lastSyncedAtMillis ?: prayerTimesRepo.getLastSyncedAtMillis()
 
         val initialChecked = repo.loadPrayerTrackerForToday()
         return AeroDeenUiState(
@@ -669,6 +675,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
             prayerTimes = prayerTimes,
             nextPrayer = nextPrayer,
             currentPrayerName = currentPrayer,
+            lastPrayerSyncMillis = lastSyncMillis,
             prayerChecked = initialChecked,
             streakDays = repo.loadStreak(),
             tasbeehCount = repo.loadTasbeehCount(),
@@ -735,13 +742,15 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
         val currentPrayer = PrayerCalculator.getCurrentPrayerName(prayerTimes, now)
         val clockParts = formatClock(now, deviceTz, effectiveSettings.use24HourFormat)
         val dateText = formatGregorianDate(now, deviceTz)
+        val lastSyncMillis = prayerTimes.lastSyncedAtMillis ?: prayerTimesRepo.getLastSyncedAtMillis()
 
         _clockState.value = ClockTickState(
             currentTimeText = clockParts.first,
             currentSecondsText = clockParts.second,
             currentPeriodText = clockParts.third,
             nextPrayerCountdown = next.countdown,
-            nextPrayerProgressFraction = next.progressFraction
+            nextPrayerProgressFraction = next.progressFraction,
+            hourOfDay = hourOfDay(now, deviceTz)
         )
 
         val stableNextChanged = state.nextPrayer.name != next.name || state.nextPrayer.time != next.time
@@ -749,6 +758,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
             state.gregorianDateText != dateText ||
             state.hijriDate != hijri ||
             state.prayerTimes != prayerTimes ||
+            state.lastPrayerSyncMillis != lastSyncMillis ||
             stableNextChanged ||
             state.currentPrayerName != currentPrayer
         ) {
@@ -759,7 +769,8 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
                     hijriDate = hijri,
                     prayerTimes = prayerTimes,
                     nextPrayer = next,
-                    currentPrayerName = currentPrayer
+                    currentPrayerName = currentPrayer,
+                    lastPrayerSyncMillis = lastSyncMillis
                 )
             }
         }
@@ -821,7 +832,14 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
                 reschedulePrayerAlarmsAsync(currentEffective, _uiState.value.altitudeMeters)
             }
             if (todayResult.isSuccess) {
-                _uiState.update { it.copy(isSyncingPrayerTimes = false, prayerSyncStatusNote = null) }
+                val syncedAt = todayResult.getOrNull()?.fetchedAtMillis ?: prayerTimesRepo.getLastSyncedAtMillis()
+                _uiState.update {
+                    it.copy(
+                        isSyncingPrayerTimes = false,
+                        prayerSyncStatusNote = null,
+                        lastPrayerSyncMillis = syncedAt ?: it.lastPrayerSyncMillis
+                    )
+                }
                 refreshTimeAndPrayerData(Date())
                 val openOffset = _scheduleDayState.value.dayOffset
                 if (openOffset == 0 || openOffset == 1) {
@@ -835,13 +853,20 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
                     if (hasCached) R.string.prayer_sync_offline_cached
                     else R.string.prayer_sync_offline_fallback
                 )
-                _uiState.update { it.copy(isSyncingPrayerTimes = false, prayerSyncStatusNote = note) }
+                val lastKnownSync = prayerTimesRepo.getLastSyncedAtMillis()
+                _uiState.update {
+                    it.copy(
+                        isSyncingPrayerTimes = false,
+                        prayerSyncStatusNote = note,
+                        lastPrayerSyncMillis = lastKnownSync ?: it.lastPrayerSyncMillis
+                    )
+                }
             }
         }
     }
 
     fun refreshPrayerTimesAndLocation() {
-        refreshLocationIfPermitted()
+        refreshLocationIfPermitted(force = true)
         syncPrayerTimes(force = true)
     }
 
@@ -1002,16 +1027,20 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
             onLocationPermissionDenied()
             return
         }
+        if (isLocationFetchInFlight) return
         if (_uiState.value.settings.locationSource != LocationSource.AUTO_GPS) {
             val switched = _uiState.value.settings.copy(locationSource = LocationSource.AUTO_GPS)
             repo.saveSettings(switched)
             _uiState.update { it.copy(settings = switched) }
         }
+        isLocationFetchInFlight = true
+        lastAutoLocationFetchMillis = System.currentTimeMillis()
         _uiState.update { it.copy(isLocating = true, locationError = null) }
         if (locationListener == null) {
             registerLocationUpdatesIfPermitted()
         }
         LocationHelper.fetchDeviceLocation(app) { result ->
+            isLocationFetchInFlight = false
             if (result != null) {
                 applyGpsLocation(result)
                 syncPrayerTimes(force = true)
@@ -1029,6 +1058,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
 
     fun onLocationPermissionDenied() {
         val app = getApplication<Application>()
+        isLocationFetchInFlight = false
         _uiState.update {
             it.copy(
                 isLocating = false,
@@ -1037,7 +1067,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun refreshLocationIfPermitted() {
+    fun refreshLocationIfPermitted(force: Boolean = false) {
         val app = getApplication<Application>()
         val current = _uiState.value.settings
         if (current.locationSource != LocationSource.AUTO_GPS ||
@@ -1045,7 +1075,15 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
         ) {
             return
         }
+        if (isLocationFetchInFlight) return
+        val nowMs = System.currentTimeMillis()
+        if (!force && current.hasCoordinates && (nowMs - lastAutoLocationFetchMillis) in 0 until AUTO_LOCATION_COOLDOWN_MS) {
+            return
+        }
+        isLocationFetchInFlight = true
+        lastAutoLocationFetchMillis = nowMs
         LocationHelper.fetchDeviceLocation(app) { result ->
+            isLocationFetchInFlight = false
             if (result != null && _uiState.value.settings.locationSource == LocationSource.AUTO_GPS) {
                 applyGpsLocation(result)
             }
@@ -1133,6 +1171,9 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
         return Triple(hm, sec, period)
     }
 
+    private fun hourOfDay(date: Date, timeZone: TimeZone): Int =
+        date.toInstant().atZone(timeZone.toZoneId()).hour
+
     fun updateSettings(newSettings: UserSettings) {
         updateSettingsInternal(newSettings, altitudeOverride = null)
     }
@@ -1163,12 +1204,14 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
         val dateText = formatGregorianDate(now, deviceTz)
         val prevSignature = prayerSyncSignature(prevState.settings, now)
         val newSignature = prayerSyncSignature(effectiveSettings, now)
+        val lastSyncMillis = prayerTimes.lastSyncedAtMillis ?: prayerTimesRepo.getLastSyncedAtMillis()
         _clockState.value = ClockTickState(
             currentTimeText = clockParts.first,
             currentSecondsText = clockParts.second,
             currentPeriodText = clockParts.third,
             nextPrayerCountdown = next.countdown,
-            nextPrayerProgressFraction = next.progressFraction
+            nextPrayerProgressFraction = next.progressFraction,
+            hourOfDay = hourOfDay(now, deviceTz)
         )
         _uiState.update {
             it.copy(
@@ -1178,6 +1221,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
                 prayerTimes = prayerTimes,
                 nextPrayer = next,
                 currentPrayerName = currentPrayer,
+                lastPrayerSyncMillis = lastSyncMillis,
                 prayerSyncStatusNote = if (newSignature != prevSignature) null else it.prayerSyncStatusNote,
                 qiblaBearing = if (effectiveSettings.hasCoordinates) {
                     PrayerCalculator.calculateQiblaDirection(effectiveSettings.latitude, effectiveSettings.longitude)
@@ -1301,6 +1345,7 @@ class AeroDeenViewModel(application: Application) : AndroidViewModel(application
     }
 
     companion object {
+        private const val AUTO_LOCATION_COOLDOWN_MS = 2L * 60L * 1000L
         private val GREGORIAN_DATE_FORMATTER = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.US)
         private val CLOCK_24_FORMATTER = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
         private val CLOCK_12_FORMATTER = DateTimeFormatter.ofPattern("hh:mm", Locale.US)

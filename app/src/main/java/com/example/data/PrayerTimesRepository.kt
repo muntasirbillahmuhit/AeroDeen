@@ -373,6 +373,9 @@ class PrayerTimesRepository(
         return memoryCache[params.cacheKey]
     }
 
+    fun getLastSyncedAtMillis(): Long? =
+        memoryCache.values.maxOfOrNull { it.fetchedAtMillis }?.takeIf { it > 0L }
+
     fun putCachedDayForTestOrSync(cacheKey: String, day: CachedPrayerDay) {
         saveDay(cacheKey, day)
     }

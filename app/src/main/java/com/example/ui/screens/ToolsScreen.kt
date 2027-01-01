@@ -37,21 +37,37 @@ private data class ToolHubEntry(
     val accentIcon: Boolean = false
 )
 
-private val READ_TOOL_ENTRIES by lazy {
+@Composable
+private fun rememberReadToolEntries(): List<ToolHubEntry> = remember {
     listOf(
-        ToolHubEntry("hadith", "Hadith", "Authentic collections", AeroDeenIcons.Hadith),
-        ToolHubEntry("duas", "Duas", "Daily supplications", AeroDeenIcons.Dua),
-        ToolHubEntry("names", "99 Names", "Asma ul Husna", AeroDeenIcons.Names)
+        ToolHubEntry("hadith", "Hadith", "${IslamicData.sampleHadiths.size} narrations", AeroDeenIcons.Hadith),
+        ToolHubEntry("duas", "Duas", "${IslamicData.sampleDuas.size} supplications", AeroDeenIcons.Dua),
+        ToolHubEntry("names", "99 Names", "${IslamicData.sampleAsma.size} attributes", AeroDeenIcons.Names)
     )
 }
 
-private val PRACTICE_TOOL_ENTRIES by lazy {
-    listOf(
-        ToolHubEntry("tasbeeh", "Tasbeeh", "Dhikr counter", AeroDeenIcons.Tasbeeh, accentIcon = true),
-        ToolHubEntry("tracker", "Tracker", "Daily prayer log", AeroDeenIcons.Tracker),
-        ToolHubEntry("calculator", "Zakat", "2.5% calculator", AeroDeenIcons.Zakat)
+private fun practiceToolEntries(uiState: AeroDeenUiState): List<ToolHubEntry> = listOf(
+    ToolHubEntry(
+        id = "tasbeeh",
+        title = "Tasbeeh",
+        subtitle = "${uiState.tasbeehCount}/${uiState.tasbeehTarget} count",
+        icon = AeroDeenIcons.Tasbeeh,
+        accentIcon = true
+    ),
+    ToolHubEntry(
+        id = "tracker",
+        title = "Tracker",
+        subtitle = "${uiState.completedPrayersCount}/5 · ${uiState.streakDays}d streak",
+        icon = AeroDeenIcons.Tracker,
+        accentIcon = uiState.completedPrayersCount == 5
+    ),
+    ToolHubEntry(
+        id = "calculator",
+        title = "Zakat",
+        subtitle = "2.5% calculator",
+        icon = AeroDeenIcons.Zakat
     )
-}
+)
 
 @Composable
 fun ToolsScreen(
@@ -147,6 +163,15 @@ fun ToolsScreen(
             else -> {
                 val readTitle = stringResource(R.string.tools_group_read)
                 val practiceTitle = stringResource(R.string.tools_group_practice)
+                val readEntries = rememberReadToolEntries()
+                val practiceEntries = remember(
+                    uiState.tasbeehCount,
+                    uiState.tasbeehTarget,
+                    uiState.completedPrayersCount,
+                    uiState.streakDays
+                ) {
+                    practiceToolEntries(uiState)
+                }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier
@@ -164,9 +189,13 @@ fun ToolsScreen(
                             modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                         )
                     }
-                    items(READ_TOOL_ENTRIES, key = { it.id }) { entry ->
-                        ToolGridCard(
-                            entry = entry,
+                    items(readEntries, key = { it.id }) { entry ->
+                        AeroDeenToolCard(
+                            title = entry.title,
+                            subtitle = entry.subtitle,
+                            icon = entry.icon,
+                            accentIcon = entry.accentIcon,
+                            testTag = "hub_tool_${entry.id}",
                             onClick = { activeTool = entry.id }
                         )
                     }
@@ -178,9 +207,13 @@ fun ToolsScreen(
                             modifier = Modifier.padding(top = 12.dp, bottom = 2.dp)
                         )
                     }
-                    items(PRACTICE_TOOL_ENTRIES, key = { it.id }) { entry ->
-                        ToolGridCard(
-                            entry = entry,
+                    items(practiceEntries, key = { it.id }) { entry ->
+                        AeroDeenToolCard(
+                            title = entry.title,
+                            subtitle = entry.subtitle,
+                            icon = entry.icon,
+                            accentIcon = entry.accentIcon,
+                            testTag = "hub_tool_${entry.id}",
                             onClick = { activeTool = entry.id }
                         )
                     }
@@ -230,56 +263,5 @@ fun ToolsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ToolGridCard(
-    entry: ToolHubEntry,
-    onClick: () -> Unit
-) {
-    val tokens = AeroDeenThemeTokens.colors
-    AeroDeenCard(
-        onClick = onClick,
-        cornerRadius = 16.dp,
-        contentPadding = PaddingValues(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 118.dp)
-            .testTag("hub_tool_${entry.id}")
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    if (entry.accentIcon) tokens.signalRedContainer
-                    else MaterialTheme.colorScheme.surfaceVariant
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = entry.icon,
-                contentDescription = entry.title,
-                tint = if (entry.accentIcon) tokens.signalRed else MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(14.dp))
-        Text(
-            text = entry.title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = entry.subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = tokens.textMuted,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

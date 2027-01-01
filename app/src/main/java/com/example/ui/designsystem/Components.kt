@@ -2,6 +2,7 @@ package com.example.ui.designsystem
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -300,35 +301,39 @@ fun AeroDeenBottomBar(
     val tokens = AeroDeenThemeTokens.colors
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, tokens.borderSubtle),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items.forEach { item ->
-                val isSelected = selectedRoute == item.route
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .selectable(
-                            selected = isSelected,
-                            onClick = { onSelect(item.route) },
-                            role = Role.Tab
-                        )
-                        .padding(vertical = 6.dp)
-                        .testTag(item.testTag),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    AeroDeenNavItemContent(item = item, isSelected = isSelected)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(thickness = 1.dp, color = tokens.borderSubtle)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEach { item ->
+                    val isSelected = selectedRoute == item.route
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(
+                                selected = isSelected,
+                                onClick = { onSelect(item.route) },
+                                role = Role.Tab
+                            )
+                            .padding(horizontal = 2.dp, vertical = 6.dp)
+                            .testTag(item.testTag),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                    ) {
+                        AeroDeenNavItemContent(item = item, isSelected = isSelected)
+                    }
                 }
             }
         }
@@ -344,42 +349,49 @@ fun AeroDeenNavigationRail(
     val tokens = AeroDeenThemeTokens.colors
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, tokens.borderSubtle),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxHeight()
     ) {
-        Column(
-            modifier = Modifier
-                .width(88.dp)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(vertical = 16.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            AeroDeenLogoMark(modifier = Modifier.size(34.dp))
-            Spacer(modifier = Modifier.height(12.dp))
-            items.forEach { item ->
-                val isSelected = selectedRoute == item.route
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 52.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
-                        )
-                        .selectable(
-                            selected = isSelected,
-                            onClick = { onSelect(item.route) },
-                            role = Role.Tab
-                        )
-                        .padding(vertical = 8.dp)
-                        .testTag(item.testTag),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    AeroDeenNavItemContent(item = item, isSelected = isSelected)
+        Row(modifier = Modifier.fillMaxHeight()) {
+            Column(
+                modifier = Modifier
+                    .width(88.dp)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(vertical = 16.dp, horizontal = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                AeroDeenLogoMark(modifier = Modifier.size(34.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+                items.forEach { item ->
+                    val isSelected = selectedRoute == item.route
+                    val pillColor by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+                        animationSpec = tween(180),
+                        label = "railItemBg"
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 52.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(pillColor)
+                            .selectable(
+                                selected = isSelected,
+                                onClick = { onSelect(item.route) },
+                                role = Role.Tab
+                            )
+                            .padding(vertical = 8.dp)
+                            .testTag(item.testTag),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                    ) {
+                        AeroDeenNavItemContent(item = item, isSelected = isSelected)
+                    }
                 }
             }
+            VerticalDivider(thickness = 1.dp, color = tokens.borderSubtle)
         }
     }
 }
@@ -390,7 +402,16 @@ private fun AeroDeenNavItemContent(
     isSelected: Boolean
 ) {
     val tokens = AeroDeenThemeTokens.colors
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.onBackground else tokens.textMuted
+    val contentColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onBackground else tokens.textMuted,
+        animationSpec = tween(180),
+        label = "navContentColor"
+    )
+    val dotScale by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "navDotScale"
+    )
     Box(contentAlignment = Alignment.TopEnd) {
         Icon(
             imageVector = item.icon,
@@ -398,11 +419,12 @@ private fun AeroDeenNavItemContent(
             tint = contentColor,
             modifier = Modifier.size(22.dp)
         )
-        if (isSelected) {
+        if (dotScale > 0.01f) {
             Box(
                 modifier = Modifier
                     .offset(x = 4.dp, y = (-2).dp)
                     .size(6.dp)
+                    .scale(dotScale)
                     .clip(CircleShape)
                     .background(tokens.signalRed)
             )
@@ -410,7 +432,9 @@ private fun AeroDeenNavItemContent(
     }
     Text(
         text = item.label,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+        ),
         color = contentColor,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis

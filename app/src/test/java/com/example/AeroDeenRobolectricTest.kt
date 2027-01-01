@@ -1550,4 +1550,109 @@ class AeroDeenRobolectricTest {
             prefsRepo.clearAllData()
         }
     }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w412dp-h915dp-mdpi")
+    fun `home countdown has no minus sign prayer status persists across restart and tools navigate cleanly`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val prefsRepo = com.example.data.PreferencesRepository(app)
+        prefsRepo.clearAllData()
+        try {
+            prefsRepo.saveSettings(
+                com.example.data.UserSettings(
+                    userName = "Tariq",
+                    onboardingCompleted = true
+                )
+            )
+            val viewModel = AeroDeenViewModel(app)
+
+            composeRule.setContent {
+                val state by viewModel.uiState.collectAsState()
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
+                        viewModel = viewModel,
+                        uiState = state,
+                        skipSplashForTest = true
+                    )
+                }
+            }
+            composeRule.waitForIdle()
+
+            // Dynamic greeting and Islamic event row appear
+            composeRule.onNodeWithTag("home_greeting_text").assertIsDisplayed()
+            composeRule.onNodeWithTag("home_islamic_event_row", useUnmergedTree = true).assertExists()
+
+            // Countdown text never starts with '-'
+            val countdownNode = composeRule.onNodeWithTag("home_countdown_text", useUnmergedTree = true)
+            countdownNode.assertIsDisplayed()
+            val semanticsText = countdownNode.fetchSemanticsNode().config
+                .getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }
+                .joinToString("") { it.text }
+            org.junit.Assert.assertTrue(
+                "Expected positive HH:MM:SS countdown, got '$semanticsText'",
+                semanticsText.matches(Regex("\\d{2}:\\d{2}:\\d{2}"))
+            )
+
+            // Mark Fajr prayed and verify persistence on a fresh ViewModel (simulating restart)
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_prayer_strip")
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_prayer_cell_fajr").performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_prayer_toggle_button").performClick()
+            composeRule.waitForIdle()
+
+            val restartedVm = AeroDeenViewModel(app)
+            org.junit.Assert.assertTrue(restartedVm.uiState.value.prayerChecked["Fajr"] == true)
+            assertEquals(1, restartedVm.uiState.value.completedPrayersCount)
+
+            // See all opens Tools hub; Home tool shortcut opens Tasbeeh directly
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_tools_section")
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_tools_see_all").performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("tools_hub_list").assertIsDisplayed()
+
+            composeRule.onNodeWithTag("nav_home").performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_screen").performScrollToKey("home_tools_section")
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("tile_tasbeeh").performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("tool_tasbeeh_view").assertIsDisplayed()
+        } finally {
+            prefsRepo.clearAllData()
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w840dp-h900dp-mdpi")
+    fun `home screen renders cleanly on tablet width with navigation rail`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val prefsRepo = com.example.data.PreferencesRepository(app)
+        prefsRepo.clearAllData()
+        try {
+            prefsRepo.saveSettings(com.example.data.UserSettings(onboardingCompleted = true))
+            val viewModel = AeroDeenViewModel(app)
+            composeRule.setContent {
+                val state by viewModel.uiState.collectAsState()
+                AeroDeenTheme(themeMode = state.settings.themeMode) {
+                    AeroDeenAppRoot(
+                        viewModel = viewModel,
+                        uiState = state,
+                        skipSplashForTest = true
+                    )
+                }
+            }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_screen").assertIsDisplayed()
+            composeRule.onNodeWithTag("home_next_prayer_card").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_home").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_quran").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_qibla").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_tools").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_settings").assertIsDisplayed()
+        } finally {
+            prefsRepo.clearAllData()
+        }
+    }
 }

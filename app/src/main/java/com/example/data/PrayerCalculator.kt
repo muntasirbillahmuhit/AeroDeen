@@ -536,23 +536,23 @@ object PrayerCalculator {
                     set(Calendar.SECOND, 0)
                     set(Calendar.MILLISECOND, 0)
                 }
-                val exactDiff = ((targetCal.timeInMillis - now.time) / 1000L).toInt()
-                if (exactDiff in 1..100_000) {
-                    minDiff = exactDiff
+                val exactDiffLong = (targetCal.timeInMillis - now.time) / 1000L
+                if (exactDiffLong in 1L..100_000L) {
+                    minDiff = exactDiffLong.toInt()
                 }
             }
         }
 
-        val safeDiff = if (minDiff == Int.MAX_VALUE) 0 else minDiff.coerceIn(0, 99_999)
+        val safeDiff = if (minDiff == Int.MAX_VALUE || minDiff < 0) 0 else minDiff.coerceIn(0, 99_999)
         val targetSecsForProgress = parseTimeToSeconds(nextTime) ?: 0
         var totalSpan = targetSecsForProgress - prevSeconds
         if (totalSpan <= 0) totalSpan += 86400
         val elapsed = (totalSpan - safeDiff).coerceAtLeast(0)
         val fraction = if (totalSpan > 0) (elapsed.toFloat() / totalSpan.toFloat()).coerceIn(0f, 1f) else 0f
 
-        val hrs = safeDiff / 3600
-        val mins = (safeDiff % 3600) / 60
-        val secs = safeDiff % 60
+        val hrs = (safeDiff / 3600).coerceAtLeast(0)
+        val mins = ((safeDiff % 3600) / 60).coerceAtLeast(0)
+        val secs = (safeDiff % 60).coerceAtLeast(0)
         val countdown = String.format(Locale.US, "%02d:%02d:%02d", hrs, mins, secs)
 
         return NextPrayerInfo(
@@ -604,10 +604,17 @@ object PrayerCalculator {
         val match = TIME_REGEX.find(clean) ?: return null
         var hours = match.groupValues[1].toIntOrNull() ?: return null
         val mins = match.groupValues[2].toIntOrNull() ?: return null
-        if (clean.contains("PM") && hours < 12) hours += 12
-        if (clean.contains("AM") && hours == 12) hours = 0
-        hours = ((hours % 24) + 24) % 24
-        return hours * 3600 + mins.coerceIn(0, 59) * 60
+        if (mins !in 0..59) return null
+        val hasMeridiem = clean.contains("PM") || clean.contains("AM")
+        if (hasMeridiem) {
+            if (hours !in 1..12) return null
+            if (clean.contains("PM") && hours < 12) hours += 12
+            if (clean.contains("AM") && hours == 12) hours = 0
+        } else {
+            if (hours !in 0..24 || (hours == 24 && mins > 0)) return null
+            if (hours == 24) hours = 0
+        }
+        return hours * 3600 + mins * 60
     }
 
     private fun resolveTimeZone(timezoneId: String): TimeZone =

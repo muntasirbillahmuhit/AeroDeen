@@ -55,4 +55,7 @@
     <string name="home_high_latitude">High latitude</string>
     <string name="tools_group_read">Read</string>
     <string name="tools_group_practice">Practice</string>
+    <string name="home_upcoming_prefix">Upcoming</string>
+    <string name="home_today_event_prefix">Today</string>
+    <string name="home_offline_status">Offline</string>
 </resources>

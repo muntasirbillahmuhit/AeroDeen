@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -241,6 +242,8 @@ private fun MainNavigationShell(
         BackHandler { currentTab = "home" }
     }
 
+    val saveableStateHolder = rememberSaveableStateHolder()
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -265,7 +268,8 @@ private fun MainNavigationShell(
                         animationSpec = tween(220),
                         label = "tabCrossfade"
                     ) { tab ->
-                        when (tab) {
+                        saveableStateHolder.SaveableStateProvider(tab) {
+                            when (tab) {
                             "home" -> {
                                 val resumeSurah = remember(uiState.lastPlayedBookmark, surahs) {
                                     uiState.lastPlayedBookmark?.let { bm ->
@@ -358,6 +362,7 @@ private fun MainNavigationShell(
                                 initialCategory = pendingSettingsCategory,
                                 onConsumeInitialCategory = { pendingSettingsCategory = null }
                             )
+                            }
                         }
                     }
                 }
