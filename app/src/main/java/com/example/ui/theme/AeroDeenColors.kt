@@ -20,17 +20,9 @@ object AeroDeenColors {
     val SignalRed = Color(0xFFE53935)
     val SignalRedSoftDark = Color(0xFF2B1211)
     val SignalRedSoftLight = Color(0xFFFCE8E8)
-
-    val AccentDark = Color(0xFF34D399)
-    val AccentContainerDark = Color(0xFF0F2A20)
-    val AccentLight = Color(0xFF047857)
-    val AccentContainerLight = Color(0xFFE3F3EC)
 }
 
 data class AeroDeenExtendedColors(
-    val accent: Color,
-    val onAccent: Color,
-    val accentContainer: Color,
     val signalRed: Color,
     val signalRedContainer: Color,
     val borderSubtle: Color,

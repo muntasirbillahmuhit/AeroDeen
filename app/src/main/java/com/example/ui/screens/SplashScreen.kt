@@ -24,8 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.designsystem.DotMatrixProgressBar
 import com.example.ui.designsystem.AeroDeenLogoMark
-import com.example.ui.theme.AeroDeenColors
-import com.example.ui.theme.AeroDeenTypography
+import com.example.ui.theme.AeroDeenThemeTokens
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -34,6 +33,7 @@ import kotlinx.coroutines.launch
 fun SplashScreen(
     onFinished: () -> Unit
 ) {
+    val tokens = AeroDeenThemeTokens.colors
     val latestOnFinished by rememberUpdatedState(onFinished)
     val scale = remember { Animatable(0.92f) }
     val alpha = remember { Animatable(0f) }
@@ -52,7 +52,7 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AeroDeenColors.PureBlack)
+            .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(32.dp)
             .testTag("splash_screen"),
@@ -67,8 +67,8 @@ fun SplashScreen(
         ) {
             AeroDeenLogoMark(
                 modifier = Modifier.size(104.dp),
-                lineColor = AeroDeenColors.OffWhite,
-                accentColor = AeroDeenColors.AccentDark,
+                lineColor = MaterialTheme.colorScheme.onBackground,
+                accentColor = tokens.signalRed,
                 strokeWidthDp = 2.2f
             )
             Spacer(modifier = Modifier.height(28.dp))
@@ -78,7 +78,7 @@ fun SplashScreen(
                     fontSize = 38.sp,
                     letterSpacing = 1.sp
                 ),
-                color = AeroDeenColors.OffWhite
+                color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(10.dp))
             Row(
@@ -89,14 +89,14 @@ fun SplashScreen(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(AeroDeenColors.AccentDark)
+                        .background(tokens.signalRed)
                 )
                 Text(
                     text = "Find Peace. Live Islam.",
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Medium
                     ),
-                    color = AeroDeenColors.ConcreteGray
+                    color = tokens.textMuted
                 )
             }
         }
@@ -113,7 +113,7 @@ fun SplashScreen(
             Text(
                 text = "Minimalist Islamic companion",
                 style = MaterialTheme.typography.bodySmall,
-                color = AeroDeenColors.ConcreteGray.copy(alpha = 0.7f)
+                color = tokens.textMuted.copy(alpha = 0.7f)
             )
         }
     }

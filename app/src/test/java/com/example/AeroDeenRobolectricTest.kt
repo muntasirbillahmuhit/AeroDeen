@@ -1420,9 +1420,16 @@ class AeroDeenRobolectricTest {
             val viewModel = AeroDeenViewModel(app)
 
             var darkSecondary = androidx.compose.ui.graphics.Color.Unspecified
+            var darkOnSecondary = androidx.compose.ui.graphics.Color.Unspecified
+            var darkError = androidx.compose.ui.graphics.Color.Unspecified
             var lightSecondary = androidx.compose.ui.graphics.Color.Unspecified
-            var darkAccentContainer = androidx.compose.ui.graphics.Color.Unspecified
-            var lightAccentContainer = androidx.compose.ui.graphics.Color.Unspecified
+            var lightOnSecondary = androidx.compose.ui.graphics.Color.Unspecified
+            var lightError = androidx.compose.ui.graphics.Color.Unspecified
+            var darkRedContainer = androidx.compose.ui.graphics.Color.Unspecified
+            var lightRedContainer = androidx.compose.ui.graphics.Color.Unspecified
+            var lightBackground = androidx.compose.ui.graphics.Color.Unspecified
+            var darkBackground = androidx.compose.ui.graphics.Color.Unspecified
+            var defaultThemeBackground = androidx.compose.ui.graphics.Color.Unspecified
 
             composeRule.setContent {
                 val baseDensity = androidx.compose.ui.platform.LocalDensity.current
@@ -1430,13 +1437,22 @@ class AeroDeenRobolectricTest {
                     density = baseDensity.density,
                     fontScale = 1.3f
                 )
+                AeroDeenTheme {
+                    defaultThemeBackground = androidx.compose.material3.MaterialTheme.colorScheme.background
+                }
                 AeroDeenTheme(themeMode = com.example.data.ThemeMode.DARK) {
                     darkSecondary = androidx.compose.material3.MaterialTheme.colorScheme.secondary
-                    darkAccentContainer = com.example.ui.theme.AeroDeenThemeTokens.colors.accentContainer
+                    darkOnSecondary = androidx.compose.material3.MaterialTheme.colorScheme.onSecondary
+                    darkError = androidx.compose.material3.MaterialTheme.colorScheme.error
+                    darkBackground = androidx.compose.material3.MaterialTheme.colorScheme.background
+                    darkRedContainer = com.example.ui.theme.AeroDeenThemeTokens.colors.signalRedContainer
                 }
                 AeroDeenTheme(themeMode = com.example.data.ThemeMode.LIGHT) {
                     lightSecondary = androidx.compose.material3.MaterialTheme.colorScheme.secondary
-                    lightAccentContainer = com.example.ui.theme.AeroDeenThemeTokens.colors.accentContainer
+                    lightOnSecondary = androidx.compose.material3.MaterialTheme.colorScheme.onSecondary
+                    lightError = androidx.compose.material3.MaterialTheme.colorScheme.error
+                    lightBackground = androidx.compose.material3.MaterialTheme.colorScheme.background
+                    lightRedContainer = com.example.ui.theme.AeroDeenThemeTokens.colors.signalRedContainer
                 }
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalDensity provides scaledDensity
@@ -1453,10 +1469,19 @@ class AeroDeenRobolectricTest {
             }
             composeRule.waitForIdle()
 
-            assertEquals(androidx.compose.ui.graphics.Color(0xFF34D399), darkSecondary)
-            assertEquals(androidx.compose.ui.graphics.Color(0xFF0F2A20), darkAccentContainer)
-            assertEquals(androidx.compose.ui.graphics.Color(0xFF047857), lightSecondary)
-            assertEquals(androidx.compose.ui.graphics.Color(0xFFE3F3EC), lightAccentContainer)
+            assertEquals(com.example.data.ThemeMode.LIGHT, com.example.data.UserSettings().themeMode)
+            assertEquals(com.example.data.ThemeMode.LIGHT, viewModel.uiState.value.settings.themeMode)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFF5F5F0), defaultThemeBackground)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFF5F5F0), lightBackground)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFF000000), darkBackground)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFE53935), darkSecondary)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), darkOnSecondary)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFE53935), darkError)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFF2B1211), darkRedContainer)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFE53935), lightSecondary)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), lightOnSecondary)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFE53935), lightError)
+            assertEquals(androidx.compose.ui.graphics.Color(0xFFFCE8E8), lightRedContainer)
 
             // Without bookmark, Continue listening card is hidden
             composeRule.onNodeWithTag("home_continue_listening_card").assertDoesNotExist()
@@ -1498,6 +1523,29 @@ class AeroDeenRobolectricTest {
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("home_screen").performScrollToKey("home_continue_listening")
             composeRule.onNodeWithTag("home_continue_listening_card").assertIsDisplayed()
+        } finally {
+            prefsRepo.clearAllData()
+        }
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun `fresh install defaults to light theme and saved dark theme is preserved`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val prefsRepo = com.example.data.PreferencesRepository(app)
+        val rawPrefs = app.getSharedPreferences("aerodeen_prefs", android.content.Context.MODE_PRIVATE)
+        prefsRepo.clearAllData()
+        try {
+            // Fresh install with no theme_mode saved -> LIGHT
+            assertEquals(com.example.data.ThemeMode.LIGHT, prefsRepo.loadSettings().themeMode)
+
+            // Update with DARK already saved -> stays DARK
+            rawPrefs.edit().putString("theme_mode", "DARK").commit()
+            assertEquals(com.example.data.ThemeMode.DARK, prefsRepo.loadSettings().themeMode)
+
+            // Update with SYSTEM already saved -> stays SYSTEM
+            rawPrefs.edit().putString("theme_mode", "SYSTEM").commit()
+            assertEquals(com.example.data.ThemeMode.SYSTEM, prefsRepo.loadSettings().themeMode)
         } finally {
             prefsRepo.clearAllData()
         }

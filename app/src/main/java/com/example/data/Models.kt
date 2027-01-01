@@ -468,7 +468,7 @@ data class UserSettings(
     val madhab: String = "Hanafi",
     val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.SEVENTH_OF_NIGHT,
     val fontSize: Int = 26,
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val quranScript: QuranScriptStyle = QuranScriptStyle.UTHMANI,
     val translationLanguage: String = TranslationCatalog.displayLabel(TranslationCatalog.resolveSingle(null)),
     val showTranslation: Boolean = true,

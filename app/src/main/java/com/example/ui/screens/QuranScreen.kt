@@ -220,7 +220,7 @@ fun QuranScreen(
                             Icon(
                                 imageVector = AeroDeenIcons.Tune,
                                 contentDescription = "Toggle transliteration",
-                                tint = if (showTranslit) tokens.accent else tokens.textMuted,
+                                tint = if (showTranslit) tokens.signalRed else tokens.textMuted,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -288,7 +288,7 @@ fun QuranScreen(
                                         if (isThisSurahLoaded) onTogglePlayPause()
                                         else onPlaySurah(surah.number, 1)
                                     },
-                                    style = AeroDeenButtonStyle.ACCENT,
+                                    style = AeroDeenButtonStyle.ACCENT_RED,
                                     leadingIcon = if (isThisSurahLoaded && recitationState.isPlaying) {
                                         AeroDeenIcons.Pause
                                     } else {
@@ -366,7 +366,7 @@ fun QuranScreen(
                                         Icon(
                                             imageVector = AeroDeenIcons.Description,
                                             contentDescription = null,
-                                            tint = tokens.accent,
+                                            tint = tokens.signalRed,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Column {
@@ -382,13 +382,13 @@ fun QuranScreen(
                                                 Box(
                                                     modifier = Modifier
                                                         .clip(RoundedCornerShape(4.dp))
-                                                        .background(tokens.accentContainer)
+                                                        .background(tokens.signalRedContainer)
                                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                                 ) {
                                                     Text(
                                                         text = tafsirState.selectedSource.language.uppercase(),
                                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                                        color = tokens.accent
+                                                        color = tokens.signalRed
                                                     )
                                                 }
                                             }
@@ -408,12 +408,12 @@ fun QuranScreen(
                                         Text(
                                             text = "Change",
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = tokens.accent
+                                            color = tokens.signalRed
                                         )
                                         Icon(
                                             imageVector = AeroDeenIcons.ChevronDown,
                                             contentDescription = "Change Tafsir Source",
-                                            tint = tokens.accent,
+                                            tint = tokens.signalRed,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -434,7 +434,7 @@ fun QuranScreen(
                                             "Paused · Ayah ${recitationState.currentAyahInSurah}/${surah.numberOfAyahs}"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (recitationState.isPlaying) tokens.accent else tokens.textMuted,
+                                        color = if (recitationState.isPlaying) tokens.signalRed else tokens.textMuted,
                                         modifier = Modifier.weight(1f),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -450,7 +450,7 @@ fun QuranScreen(
                                         Text(
                                             text = "Open player ▲",
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = tokens.accent
+                                            color = tokens.signalRed
                                         )
                                     }
                                 }
@@ -469,7 +469,7 @@ fun QuranScreen(
                     AeroDeenCard(
                         accentBorder = isPlayingThisAyah || isBookmarked,
                         containerColor = if (isPlayingThisAyah) {
-                            tokens.accentContainer.copy(alpha = 0.55f)
+                            tokens.signalRedContainer.copy(alpha = 0.55f)
                         } else {
                             MaterialTheme.colorScheme.surface
                         },
@@ -492,7 +492,7 @@ fun QuranScreen(
                             ) {
                                 DotMatrixBadge(
                                     text = "${surah.number}:${ayah.numberInSurah}",
-                                    accent = isPlayingThisAyah || isBookmarked
+                                    accentRed = isPlayingThisAyah || isBookmarked
                                 )
                                 Text(
                                     text = "Juz ${ayah.juz}",
@@ -503,7 +503,7 @@ fun QuranScreen(
                                     Box(modifier = Modifier.testTag("ayah_reciting_badge_${ayah.numberInSurah}")) {
                                         DotMatrixBadge(
                                             text = if (recitationState.isPlaying) "Now reciting" else "Paused",
-                                            accent = true
+                                            accentRed = true
                                         )
                                     }
                                 }
@@ -518,7 +518,7 @@ fun QuranScreen(
                                 Icon(
                                     imageVector = if (isBookmarked) AeroDeenIcons.BookmarkFilled else AeroDeenIcons.BookmarkOutline,
                                     contentDescription = "Bookmark Ayah",
-                                    tint = if (isBookmarked) tokens.accent else tokens.textMuted
+                                    tint = if (isBookmarked) tokens.signalRed else tokens.textMuted
                                 )
                             }
                         }
@@ -531,7 +531,7 @@ fun QuranScreen(
                                 else -> ayah.text
                             }
                         }
-                        val styledArabic = remember(displayArabic, settings.showTajweed, tokens.accent) {
+                        val styledArabic = remember(displayArabic, settings.showTajweed, tokens.signalRed) {
                             buildAnnotatedString {
                                 if (!settings.showTajweed) {
                                     append(displayArabic)
@@ -539,7 +539,7 @@ fun QuranScreen(
                                     displayArabic.forEach { ch ->
                                         val isTajweedMark = ch in '\u0651'..'\u0656' || ch in '\u06D6'..'\u06ED'
                                         if (isTajweedMark) {
-                                            withStyle(SpanStyle(color = tokens.accent)) {
+                                            withStyle(SpanStyle(color = tokens.signalRed)) {
                                                 append(ch)
                                             }
                                         } else {
@@ -566,7 +566,7 @@ fun QuranScreen(
                             Text(
                                 text = ayah.transliteration,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = tokens.accent
+                                color = tokens.signalRed
                             )
                         }
 
@@ -653,7 +653,7 @@ fun QuranScreen(
                                 Text(
                                     text = if (isTafsirOpen) "Hide tafsir ▲" else "Read tafsir ($shortSourceName) ▼",
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (isTafsirOpen) tokens.accent else MaterialTheme.colorScheme.onBackground
+                                    color = if (isTafsirOpen) tokens.signalRed else MaterialTheme.colorScheme.onBackground
                                 )
                             }
                             if (isTafsirOpen) {
@@ -669,7 +669,7 @@ fun QuranScreen(
                                     Text(
                                         text = "Switch book",
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                        color = tokens.accent
+                                        color = tokens.signalRed
                                     )
                                 }
                             }
@@ -706,13 +706,13 @@ fun QuranScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(tokens.accentContainer)
+                                            .background(tokens.signalRedContainer)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = tafsirState.selectedSource.language.uppercase(),
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = tokens.accent
+                                            color = tokens.signalRed
                                         )
                                     }
                                 }
@@ -799,7 +799,7 @@ fun QuranScreen(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .border(1.dp, tokens.accent.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                                .border(1.dp, tokens.signalRed.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
                                 .clickable(onClick = onOpenFullPlayer)
                                 .testTag("quran_open_player_button"),
                             contentAlignment = Alignment.Center
@@ -807,7 +807,7 @@ fun QuranScreen(
                             Icon(
                                 imageVector = AeroDeenIcons.Headphones,
                                 contentDescription = "Open Audio Player",
-                                tint = tokens.accent,
+                                tint = tokens.signalRed,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -847,7 +847,7 @@ fun QuranScreen(
                             Icon(
                                 imageVector = AeroDeenIcons.Reciter,
                                 contentDescription = null,
-                                tint = tokens.accent,
+                                tint = tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
                             )
                             Column {
@@ -868,7 +868,7 @@ fun QuranScreen(
                         Text(
                             text = "Change",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = tokens.accent
+                            color = tokens.signalRed
                         )
                     }
                 }
@@ -985,7 +985,7 @@ fun QuranScreen(
                                         ) {
                                             DotMatrixBadge(
                                                 text = bookmarkKey,
-                                                accent = true
+                                                accentRed = true
                                             )
                                             Text(
                                                 text = surah.englishName,
@@ -1018,7 +1018,7 @@ fun QuranScreen(
                                                 Icon(
                                                     imageVector = AeroDeenIcons.BookmarkFilled,
                                                     contentDescription = "Remove bookmark",
-                                                    tint = tokens.accent,
+                                                    tint = tokens.signalRed,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
@@ -1115,12 +1115,12 @@ fun QuranScreen(
                                                     modifier = Modifier
                                                         .size(6.dp)
                                                         .clip(CircleShape)
-                                                        .background(tokens.accent)
+                                                        .background(tokens.signalRed)
                                                 )
                                                 Text(
                                                     text = "Resume last played",
                                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                                    color = tokens.accent
+                                                    color = tokens.signalRed
                                                 )
                                             }
                                             Row(
@@ -1165,13 +1165,13 @@ fun QuranScreen(
                                                 modifier = Modifier
                                                     .size(40.dp)
                                                     .clip(CircleShape)
-                                                    .background(tokens.accent),
+                                                    .background(tokens.signalRed),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(
                                                     imageVector = if (isResumeActivePlaying) AeroDeenIcons.Pause else AeroDeenIcons.Play,
                                                     contentDescription = if (isResumeActivePlaying) "Pause recitation" else "Resume recitation",
-                                                    tint = tokens.onAccent,
+                                                    tint = MaterialTheme.colorScheme.onSecondary,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
@@ -1206,12 +1206,12 @@ fun QuranScreen(
                                                 .size(42.dp)
                                                 .clip(RoundedCornerShape(10.dp))
                                                 .background(
-                                                    if (isActiveSurah) tokens.accentContainer
+                                                    if (isActiveSurah) tokens.signalRedContainer
                                                     else MaterialTheme.colorScheme.surfaceVariant
                                                 )
                                                 .border(
                                                     1.dp,
-                                                    if (isActiveSurah) tokens.accent else tokens.borderSubtle,
+                                                    if (isActiveSurah) tokens.signalRed else tokens.borderSubtle,
                                                     RoundedCornerShape(10.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
@@ -1219,7 +1219,7 @@ fun QuranScreen(
                                             Text(
                                                 text = surah.number.toString().padStart(2, '0'),
                                                 style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
-                                                color = if (isActiveSurah) tokens.accent else MaterialTheme.colorScheme.onBackground
+                                                color = if (isActiveSurah) tokens.signalRed else MaterialTheme.colorScheme.onBackground
                                             )
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
@@ -1284,7 +1284,7 @@ fun QuranScreen(
                                                     .size(40.dp)
                                                     .clip(CircleShape)
                                                     .background(
-                                                        if (isActiveSurah) tokens.accent
+                                                        if (isActiveSurah) tokens.signalRed
                                                         else MaterialTheme.colorScheme.surfaceVariant
                                                     ),
                                                 contentAlignment = Alignment.Center
@@ -1296,7 +1296,7 @@ fun QuranScreen(
                                                         AeroDeenIcons.Play
                                                     },
                                                     contentDescription = "Play ${surah.englishName}",
-                                                    tint = if (isActiveSurah) tokens.onAccent else MaterialTheme.colorScheme.onBackground,
+                                                    tint = if (isActiveSurah) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onBackground,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }

@@ -189,7 +189,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(tokens.accent)
+                                .background(tokens.signalRed)
                         )
                         val nextLabel = buildString {
                             append("Next: ${uiState.nextPrayer.name}")
@@ -214,7 +214,7 @@ fun HomeScreen(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = tokens.accent,
+                        color = tokens.signalRed,
                         maxLines = 1
                     )
                 }
@@ -270,7 +270,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         DotMatrixBadge(
                             text = if (uiState.hijriDate.isBlessed) "Ramadan" else "Sacred month",
-                            accent = true
+                            accentRed = true
                         )
                     }
                 }
@@ -369,7 +369,7 @@ fun HomeScreen(
                                 stringResource(R.string.home_prayer_not_completed_status)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (selectedCompleted) tokens.accent else tokens.textMuted,
+                            color = if (selectedCompleted) tokens.signalRed else tokens.textMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -382,7 +382,7 @@ fun HomeScreen(
                             stringResource(R.string.home_prayer_mark_prayed)
                         },
                         onClick = { onTogglePrayer(selectedPrayerName) },
-                        style = if (selectedCompleted) AeroDeenButtonStyle.OUTLINED else AeroDeenButtonStyle.ACCENT,
+                        style = if (selectedCompleted) AeroDeenButtonStyle.OUTLINED else AeroDeenButtonStyle.ACCENT_RED,
                         leadingIcon = if (selectedCompleted) null else AeroDeenIcons.Check,
                         testTag = "home_prayer_toggle_button"
                     )
@@ -421,7 +421,7 @@ fun HomeScreen(
                                 text = sourceText,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = if (uiState.prayerTimes.source == PrayerTimeSource.API_LIVE && !uiState.isSyncingPrayerTimes) {
-                                    tokens.accent
+                                    tokens.signalRed
                                 } else {
                                     tokens.textMuted
                                 },
@@ -470,7 +470,7 @@ fun HomeScreen(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
-                                color = tokens.accent
+                                color = tokens.signalRed
                             )
                         } else {
                             Icon(
@@ -518,14 +518,14 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(tokens.accentContainer)
-                                    .border(1.dp, tokens.accent.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
+                                    .background(tokens.signalRedContainer)
+                                    .border(1.dp, tokens.signalRed.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = AeroDeenIcons.Headphones,
                                     contentDescription = null,
-                                    tint = tokens.accent,
+                                    tint = tokens.signalRed,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -533,7 +533,7 @@ fun HomeScreen(
                                 Text(
                                     text = stringResource(R.string.home_continue_listening),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = tokens.accent,
+                                    color = tokens.signalRed,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -565,13 +565,13 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(tokens.accent),
+                                    .background(tokens.signalRed),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = AeroDeenIcons.Play,
                                     contentDescription = "Resume $surahTitle",
-                                    tint = tokens.onAccent,
+                                    tint = MaterialTheme.colorScheme.onSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -607,12 +607,12 @@ fun HomeScreen(
                         Text(
                             text = stringResource(R.string.home_tools_see_all),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = tokens.accent
+                            color = tokens.signalRed
                         )
                         Icon(
                             imageVector = AeroDeenIcons.ChevronRight,
                             contentDescription = null,
-                            tint = tokens.accent,
+                            tint = tokens.signalRed,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -808,7 +808,7 @@ private fun PrayerStripCell(
             .clip(RoundedCornerShape(12.dp))
             .background(
                 when {
-                    isNext -> tokens.accentContainer
+                    isNext -> tokens.signalRedContainer
                     isSelected -> MaterialTheme.colorScheme.surfaceVariant
                     else -> MaterialTheme.colorScheme.background
                 }
@@ -816,8 +816,8 @@ private fun PrayerStripCell(
             .border(
                 width = if (isSelected) 1.5.dp else 1.dp,
                 color = when {
-                    isSelected -> tokens.accent
-                    isNext -> tokens.accent.copy(alpha = 0.65f)
+                    isSelected -> tokens.signalRed
+                    isNext -> tokens.signalRed.copy(alpha = 0.65f)
                     isCurrent -> tokens.borderStrong
                     else -> tokens.borderSubtle
                 },
@@ -838,7 +838,7 @@ private fun PrayerStripCell(
                 imageVector = if (isCompleted) AeroDeenIcons.Check else icon,
                 contentDescription = if (isCompleted) "$name prayed" else name,
                 tint = when {
-                    isCompleted || isNext -> tokens.accent
+                    isCompleted || isNext -> tokens.signalRed
                     isCurrent -> MaterialTheme.colorScheme.onBackground
                     else -> tokens.textMuted
                 },
@@ -887,13 +887,13 @@ private fun HomeToolTile(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(if (accentIcon) tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant),
+                .background(if (accentIcon) tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                tint = if (accentIcon) tokens.accent else MaterialTheme.colorScheme.onBackground,
+                tint = if (accentIcon) tokens.signalRed else MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -943,7 +943,7 @@ private fun NextPrayerCountdownReadout(
         Text(
             text = "${stringResource(R.string.home_all_times)} →",
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = tokens.accent,
+            color = tokens.signalRed,
             maxLines = 1
         )
     }

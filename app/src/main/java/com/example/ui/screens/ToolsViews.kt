@@ -109,7 +109,7 @@ fun HadithCollectionView() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         DotMatrixBadge(text = hadith.collection)
-                        DotMatrixBadge(text = hadith.grade, accent = true)
+                        DotMatrixBadge(text = hadith.grade, accentRed = true)
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
@@ -152,7 +152,7 @@ fun HadithCollectionView() {
                                 Text(
                                     text = hadith.bookReference,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = tokens.accent
+                                    color = tokens.signalRed
                                 )
                             }
                         }
@@ -232,7 +232,7 @@ fun DailyDuasView() {
                     Text(
                         text = dua.transliteration,
                         style = MaterialTheme.typography.bodySmall,
-                        color = tokens.accent
+                        color = tokens.signalRed
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -363,7 +363,7 @@ fun AsmaUlHusnaView() {
             Text(
                 text = name.english,
                 style = MaterialTheme.typography.labelLarge,
-                color = tokens.accent,
+                color = tokens.signalRed,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -435,7 +435,7 @@ fun DigitalTasbeehView(
                 Text(
                     text = phrase.first,
                     style = MaterialTheme.typography.labelLarge,
-                    color = tokens.accent
+                    color = tokens.signalRed
                 )
                 Text(
                     text = phrase.third,
@@ -446,7 +446,7 @@ fun DigitalTasbeehView(
         }
 
         val borderCol = tokens.borderSubtle
-        val accentColor = tokens.accent
+        val accentColor = tokens.signalRed
         Box(
             modifier = Modifier
                 .size(236.dp)
@@ -544,7 +544,7 @@ fun DigitalTasbeehView(
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onIncrement()
                 },
-                style = AeroDeenButtonStyle.ACCENT,
+                style = AeroDeenButtonStyle.ACCENT_RED,
                 modifier = Modifier.weight(1.6f),
                 testTag = "tasbeeh_increment_button"
             )
@@ -623,7 +623,7 @@ fun PrayerTrackerView(
                 }
                 DotMatrixBadge(
                     text = "${uiState.streakDays}d streak",
-                    accent = uiState.completedPrayersCount == 5
+                    accentRed = uiState.completedPrayersCount == 5
                 )
             }
             Spacer(modifier = Modifier.height(14.dp))
@@ -656,12 +656,12 @@ fun PrayerTrackerView(
                                 .size(28.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(
-                                    if (checked) tokens.accent
+                                    if (checked) tokens.signalRed
                                     else MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 .border(
                                     1.dp,
-                                    if (checked) tokens.accent else tokens.borderStrong,
+                                    if (checked) tokens.signalRed else tokens.borderStrong,
                                     RoundedCornerShape(8.dp)
                                 ),
                             contentAlignment = Alignment.Center
@@ -670,7 +670,7 @@ fun PrayerTrackerView(
                                 Icon(
                                     imageVector = AeroDeenIcons.Check,
                                     contentDescription = "$name completed",
-                                    tint = tokens.onAccent,
+                                    tint = MaterialTheme.colorScheme.onSecondary,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -689,7 +689,7 @@ fun PrayerTrackerView(
                                     else -> "Upcoming"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isNext && !checked) tokens.accent else tokens.textMuted
+                                color = if (isNext && !checked) tokens.signalRed else tokens.textMuted
                             )
                         }
                     }
@@ -740,7 +740,7 @@ private fun PrayerThirtyDayCalendarCard(
             Text(
                 text = "${history.completionRatePercent}%",
                 style = AeroDeenTypography.monoTabular.copy(fontWeight = FontWeight.Bold),
-                color = if (history.completionRatePercent >= 80) tokens.accent else MaterialTheme.colorScheme.onBackground
+                color = if (history.completionRatePercent >= 80) tokens.signalRed else MaterialTheme.colorScheme.onBackground
             )
         }
 
@@ -783,18 +783,18 @@ private fun PrayerThirtyDayCalendarCard(
                     week.forEach { day ->
                         val isSelected = selectedDay?.dateKey == day.dateKey
                         val cellColor = when {
-                            day.completedCount >= 5 -> tokens.accent
+                            day.completedCount >= 5 -> tokens.signalRed
                             day.completedCount >= 3 -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
                             day.completedCount >= 1 -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.22f)
                             else -> MaterialTheme.colorScheme.surfaceVariant
                         }
                         val borderColor = when {
                             isSelected -> MaterialTheme.colorScheme.onBackground
-                            day.isToday -> tokens.accent
+                            day.isToday -> tokens.signalRed
                             else -> tokens.borderSubtle
                         }
                         val labelColor = when {
-                            day.completedCount >= 5 -> tokens.onAccent
+                            day.completedCount >= 5 -> MaterialTheme.colorScheme.onSecondary
                             day.completedCount >= 3 -> MaterialTheme.colorScheme.background
                             else -> MaterialTheme.colorScheme.onSurface
                         }
@@ -854,7 +854,7 @@ private fun PrayerThirtyDayCalendarCard(
                     "$tag${it.monthShort} ${it.dayOfMonth} · ${it.completedCount}/5 prayed"
                 }.orEmpty(),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (selectedDay?.completedCount == 5) tokens.accent else tokens.textMuted,
+                color = if (selectedDay?.completedCount == 5) tokens.signalRed else tokens.textMuted,
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = 8.dp)
@@ -892,7 +892,7 @@ private fun PrayerThirtyDayCalendarCard(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(tokens.accent)
+                        .background(tokens.signalRed)
                 )
                 Text(
                     text = "5",
@@ -916,7 +916,7 @@ private fun TrackerStatCell(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, if (accent) tokens.accent.copy(alpha = 0.45f) else tokens.borderSubtle, RoundedCornerShape(10.dp))
+            .border(1.dp, if (accent) tokens.signalRed.copy(alpha = 0.45f) else tokens.borderSubtle, RoundedCornerShape(10.dp))
             .padding(horizontal = 8.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -927,7 +927,7 @@ private fun TrackerStatCell(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = if (accent) tokens.accent else MaterialTheme.colorScheme.onBackground,
+            color = if (accent) tokens.signalRed else MaterialTheme.colorScheme.onBackground,
             maxLines = 1
         )
         Text(
@@ -992,7 +992,7 @@ fun ZakatCalculatorView() {
                         eligible -> "Above Nisab"
                         else -> "Below Nisab"
                     },
-                    accent = eligible
+                    accentRed = eligible
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
@@ -1028,10 +1028,10 @@ fun ZakatCalculatorView() {
                     Surface(
                         onClick = { currencySymbol = symbol },
                         shape = RoundedCornerShape(10.dp),
-                        color = if (selected) tokens.accent else MaterialTheme.colorScheme.background,
+                        color = if (selected) tokens.signalRed else MaterialTheme.colorScheme.background,
                         border = BorderStroke(
                             1.dp,
-                            if (selected) tokens.accent else tokens.borderSubtle
+                            if (selected) tokens.signalRed else tokens.borderSubtle
                         ),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
@@ -1046,7 +1046,7 @@ fun ZakatCalculatorView() {
                                 text = symbol,
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 color = if (selected) {
-                                    tokens.onAccent
+                                    MaterialTheme.colorScheme.onSecondary
                                 } else {
                                     MaterialTheme.colorScheme.onBackground
                                 }

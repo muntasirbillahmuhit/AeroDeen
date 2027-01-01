@@ -54,7 +54,6 @@ import com.example.ui.theme.AeroDeenThemeTokens
 enum class AeroDeenButtonStyle {
     PRIMARY,
     OUTLINED,
-    ACCENT,
     ACCENT_RED
 }
 
@@ -79,13 +78,11 @@ fun AeroDeenButton(
 
     val containerColor = when (style) {
         AeroDeenButtonStyle.PRIMARY -> MaterialTheme.colorScheme.primary
-        AeroDeenButtonStyle.ACCENT -> tokens.accent
         AeroDeenButtonStyle.ACCENT_RED -> tokens.signalRed
         AeroDeenButtonStyle.OUTLINED -> Color.Transparent
     }
     val contentColor = when (style) {
         AeroDeenButtonStyle.PRIMARY -> MaterialTheme.colorScheme.onPrimary
-        AeroDeenButtonStyle.ACCENT -> tokens.onAccent
         AeroDeenButtonStyle.ACCENT_RED -> AeroDeenColors.PureWhite
         AeroDeenButtonStyle.OUTLINED -> MaterialTheme.colorScheme.onBackground
     }
@@ -145,7 +142,7 @@ fun AeroDeenCard(
 ) {
     val tokens = AeroDeenThemeTokens.colors
     val borderColor = when {
-        accentBorder -> tokens.accent
+        accentBorder -> tokens.signalRed
         highlighted -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
         else -> tokens.borderSubtle
     }
@@ -256,7 +253,7 @@ fun AeroDeenTopBar(
                                     modifier = Modifier
                                         .size(6.dp)
                                         .clip(CircleShape)
-                                        .background(tokens.accent)
+                                        .background(tokens.signalRed)
                                 )
                                 Text(
                                     text = currentSubtitle,
@@ -407,7 +404,7 @@ private fun AeroDeenNavItemContent(
                     .offset(x = 4.dp, y = (-2).dp)
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(tokens.accent)
+                    .background(tokens.signalRed)
             )
         }
     }
@@ -427,7 +424,7 @@ fun AeroDeenDialog(
     onDismissRequest: () -> Unit,
     confirmText: String? = null,
     onConfirm: (() -> Unit)? = null,
-    confirmStyle: AeroDeenButtonStyle = AeroDeenButtonStyle.ACCENT,
+    confirmStyle: AeroDeenButtonStyle = AeroDeenButtonStyle.ACCENT_RED,
     dismissText: String = "Close",
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -458,7 +455,7 @@ fun AeroDeenDialog(
                                     modifier = Modifier
                                         .size(6.dp)
                                         .clip(CircleShape)
-                                        .background(tokens.accent)
+                                        .background(tokens.signalRed)
                                 )
                                 Text(
                                     text = subtitle,
@@ -538,30 +535,13 @@ fun DotMatrixDivider(
 fun DotMatrixBadge(
     text: String,
     modifier: Modifier = Modifier,
-    accent: Boolean = false,
     accentRed: Boolean = false
 ) {
     val tokens = AeroDeenThemeTokens.colors
-    val containerColor = when {
-        accentRed -> tokens.signalRedContainer
-        accent -> tokens.accentContainer
-        else -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val strokeColor = when {
-        accentRed -> tokens.signalRed.copy(alpha = 0.65f)
-        accent -> tokens.accent.copy(alpha = 0.65f)
-        else -> tokens.borderSubtle
-    }
-    val dotColor = when {
-        accentRed -> tokens.signalRed
-        accent -> tokens.accent
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val textColor = when {
-        accentRed -> tokens.signalRed
-        accent -> tokens.accent
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val containerColor = if (accentRed) tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant
+    val strokeColor = if (accentRed) tokens.signalRed.copy(alpha = 0.65f) else tokens.borderSubtle
+    val dotColor = if (accentRed) tokens.signalRed else MaterialTheme.colorScheme.onSurface
+    val textColor = if (accentRed) tokens.signalRed else MaterialTheme.colorScheme.onSurface
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
@@ -597,7 +577,7 @@ fun DotMatrixProgressBar(
     segments: Int = 20
 ) {
     val tokens = AeroDeenThemeTokens.colors
-    val activeColor = tokens.accent
+    val activeColor = tokens.signalRed
     val inactiveColor = tokens.borderSubtle
     val clamped = progress.coerceIn(0f, 1f)
     Canvas(
@@ -635,7 +615,7 @@ fun AeroDeenLoadingIndicator(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         CircularProgressIndicator(
-            color = tokens.accent,
+            color = tokens.signalRed,
             trackColor = tokens.borderSubtle,
             strokeWidth = 2.dp,
             modifier = Modifier.size(32.dp)
@@ -683,7 +663,7 @@ fun AeroDeenTextField(
             unfocusedBorderColor = tokens.borderSubtle,
             focusedContainerColor = MaterialTheme.colorScheme.surface,
             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            cursorColor = tokens.accent
+            cursorColor = tokens.signalRed
         )
     )
 }

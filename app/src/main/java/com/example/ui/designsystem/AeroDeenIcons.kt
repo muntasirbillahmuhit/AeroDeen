@@ -113,7 +113,7 @@ object AeroDeenIcons {
 fun AeroDeenLogoMark(
     modifier: Modifier = Modifier,
     lineColor: Color = MaterialTheme.colorScheme.onBackground,
-    accentColor: Color = AeroDeenThemeTokens.colors.accent,
+    accentColor: Color = AeroDeenThemeTokens.colors.signalRed,
     strokeWidthDp: Float = 2f
 ) {
     Canvas(modifier = modifier) {

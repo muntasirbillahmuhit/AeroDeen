@@ -345,8 +345,8 @@ fun QiblaScreen(
     }
 
     val statusDotColor = when {
-        isAligned -> tokens.accent
-        uiState.isLocating && !hasCoordinates -> tokens.accent
+        isAligned -> tokens.signalRed
+        uiState.isLocating && !hasCoordinates -> tokens.signalRed
         !hasCoordinates || !hasSensor || !hasSensorReading -> tokens.textMuted
         else -> MaterialTheme.colorScheme.onBackground
     }
@@ -548,7 +548,7 @@ private fun QiblaStatusRow(
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            color = if (isAligned) tokens.accent else tokens.textMuted,
+            color = if (isAligned) tokens.signalRed else tokens.textMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.testTag("qibla_status_text")
@@ -579,7 +579,7 @@ private fun QiblaEssentialReadout(
                     fontSize = 30.sp,
                     fontFeatureSettings = "tnum"
                 ),
-                color = if (isAligned) tokens.accent else MaterialTheme.colorScheme.onBackground,
+                color = if (isAligned) tokens.signalRed else MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("qibla_direction_value")
@@ -605,7 +605,7 @@ private fun QiblaEssentialReadout(
                 Text(
                     text = compassText,
                     style = AeroDeenTypography.monoLarge.copy(fontSize = 18.sp),
-                    color = if (isAligned) tokens.accent else MaterialTheme.colorScheme.onBackground,
+                    color = if (isAligned) tokens.signalRed else MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("qibla_heading_value")
@@ -688,12 +688,12 @@ private fun QiblaFooterNotice(
                     .clip(RoundedCornerShape(999.dp))
                     .border(
                         1.dp,
-                        if (isLocating) tokens.borderStrong else tokens.accent.copy(alpha = 0.65f),
+                        if (isLocating) tokens.borderStrong else tokens.signalRed.copy(alpha = 0.65f),
                         RoundedCornerShape(999.dp)
                     )
                     .background(
                         if (isLocating) MaterialTheme.colorScheme.surfaceVariant
-                        else tokens.accentContainer.copy(alpha = 0.7f)
+                        else tokens.signalRedContainer.copy(alpha = 0.7f)
                     )
                     .clickable(enabled = !isLocating, onClick = onRequestLocation)
                     .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -707,7 +707,7 @@ private fun QiblaFooterNotice(
                         stringResource(R.string.location_enable_button)
                     },
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (isLocating) tokens.textMuted else tokens.accent,
+                    color = if (isLocating) tokens.textMuted else tokens.signalRed,
                     maxLines = 1
                 )
             }
@@ -771,7 +771,7 @@ private fun QiblaCompassDial(
     val primaryLine = MaterialTheme.colorScheme.onBackground
     val subtleLine = tokens.borderSubtle
     val mutedText = tokens.textMuted
-    val accent = tokens.accent
+    val accent = tokens.signalRed
     val northRed = tokens.signalRed
     val surfaceBg = MaterialTheme.colorScheme.surface
     val borderColor by animateColorAsState(

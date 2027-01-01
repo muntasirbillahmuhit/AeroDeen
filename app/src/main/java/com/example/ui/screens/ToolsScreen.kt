@@ -219,7 +219,7 @@ fun ToolsScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            DotMatrixBadge(text = event.hijriDate, accent = event.isHoliday)
+                            DotMatrixBadge(text = event.hijriDate, accentRed = event.isHoliday)
                         }
                         Text(
                             text = event.description,
@@ -253,7 +253,7 @@ private fun ToolGridCard(
                 .size(40.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(
-                    if (entry.accentIcon) tokens.accentContainer
+                    if (entry.accentIcon) tokens.signalRedContainer
                     else MaterialTheme.colorScheme.surfaceVariant
                 ),
             contentAlignment = Alignment.Center
@@ -261,7 +261,7 @@ private fun ToolGridCard(
             Icon(
                 imageVector = entry.icon,
                 contentDescription = entry.title,
-                tint = if (entry.accentIcon) tokens.accent else MaterialTheme.colorScheme.onBackground,
+                tint = if (entry.accentIcon) tokens.signalRed else MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(22.dp)
             )
         }

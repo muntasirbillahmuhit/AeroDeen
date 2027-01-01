@@ -95,7 +95,7 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(AeroDeenColors.AccentDark)
+                        .background(AeroDeenColors.SignalRed)
                 )
                 Text(
                     text = "AeroDeen",
@@ -169,7 +169,7 @@ fun OnboardingScreen(
                         Text(
                             text = page.indexLabel,
                             style = AeroDeenTypography.monoTabular,
-                            color = AeroDeenColors.AccentDark
+                            color = AeroDeenColors.SignalRed
                         )
                         Text(
                             text = page.tag,
@@ -207,7 +207,7 @@ fun OnboardingScreen(
                                 .height(8.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (active) AeroDeenColors.AccentDark
+                                    if (active) AeroDeenColors.SignalRed
                                     else AeroDeenColors.StrongDarkBorder
                                 )
                         )
@@ -226,7 +226,7 @@ fun OnboardingScreen(
                             }
                         }
                     },
-                    style = if (isLast) AeroDeenButtonStyle.ACCENT else AeroDeenButtonStyle.PRIMARY,
+                    style = if (isLast) AeroDeenButtonStyle.ACCENT_RED else AeroDeenButtonStyle.PRIMARY,
                     testTag = "onboarding_next_button"
                 )
             }

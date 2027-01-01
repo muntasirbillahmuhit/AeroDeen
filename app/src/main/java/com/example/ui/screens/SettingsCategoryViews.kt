@@ -110,14 +110,14 @@ internal fun CategoryIntroHeader(category: SettingsCategory) {
                 modifier = Modifier
                     .size(46.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(tokens.accentContainer)
-                    .border(1.dp, tokens.accent.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
+                    .background(tokens.signalRedContainer)
+                    .border(1.dp, tokens.signalRed.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = category.icon,
                     contentDescription = null,
-                    tint = tokens.accent,
+                    tint = tokens.signalRed,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -308,7 +308,7 @@ internal fun PrayerCalculationCategoryContent(
                             .defaultMinSize(minHeight = 52.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(
-                                if (isSelected) tokens.accentContainer
+                                if (isSelected) tokens.signalRedContainer
                                 else MaterialTheme.colorScheme.surfaceVariant
                             )
                             .clickable {
@@ -323,7 +323,7 @@ internal fun PrayerCalculationCategoryContent(
                             Text(
                                 text = spec.displayName,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "${spec.summary} · ${spec.region}",
@@ -338,7 +338,7 @@ internal fun PrayerCalculationCategoryContent(
                             Icon(
                                 imageVector = AeroDeenIcons.Check,
                                 contentDescription = "Selected",
-                                tint = tokens.accent,
+                                tint = tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -399,7 +399,7 @@ internal fun QuranCategoryContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SectionMicroLabel("Arabic font size")
-                    DotMatrixBadge(text = "${settings.fontSize}", accent = true)
+                    DotMatrixBadge(text = "${settings.fontSize}", accentRed = true)
                 }
                 Slider(
                     value = settings.fontSize.toFloat().coerceIn(20f, 38f),
@@ -409,8 +409,8 @@ internal fun QuranCategoryContent(
                     valueRange = 20f..38f,
                     steps = 8,
                     colors = SliderDefaults.colors(
-                        thumbColor = tokens.accent,
-                        activeTrackColor = tokens.accent,
+                        thumbColor = tokens.signalRed,
+                        activeTrackColor = tokens.signalRed,
                         inactiveTrackColor = tokens.borderSubtle
                     )
                 )
@@ -651,7 +651,7 @@ internal fun AboutCategoryContent(
                         Text(
                             text = "Find Peace. Live Islam.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = tokens.accent
+                            color = tokens.signalRed
                         )
                     }
                     DotMatrixBadge(
@@ -866,8 +866,8 @@ private fun SettingsSwitchRow(
             onCheckedChange = onCheckedChange,
             modifier = if (switchTestTag != null) Modifier.testTag(switchTestTag) else Modifier,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = tokens.onAccent,
-                checkedTrackColor = tokens.accent,
+                checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
+                checkedTrackColor = tokens.signalRed,
                 uncheckedThumbColor = tokens.textMuted,
                 uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
@@ -949,7 +949,7 @@ private fun PrayerAlertsSettingsCard(
                 text = if (settings.prayerAlertsEnabled) {
                     if (exactAlarmGranted) "Exact on" else "Flexible"
                 } else "Off",
-                accent = settings.prayerAlertsEnabled
+                accentRed = settings.prayerAlertsEnabled
             )
         }
 
@@ -1066,12 +1066,12 @@ private fun PrayerAlertsSettingsCard(
                             .defaultMinSize(minHeight = 52.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
-                                if (isSelected) tokens.accentContainer
+                                if (isSelected) tokens.signalRedContainer
                                 else MaterialTheme.colorScheme.surfaceVariant
                             )
                             .border(
                                 1.dp,
-                                if (isSelected) tokens.accent else tokens.borderSubtle,
+                                if (isSelected) tokens.signalRed else tokens.borderSubtle,
                                 RoundedCornerShape(12.dp)
                             )
                             .clickable {
@@ -1087,7 +1087,7 @@ private fun PrayerAlertsSettingsCard(
                             Text(
                                 text = style.label,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = style.description,
@@ -1099,7 +1099,7 @@ private fun PrayerAlertsSettingsCard(
                             Icon(
                                 imageVector = AeroDeenIcons.Check,
                                 contentDescription = "Selected",
-                                tint = tokens.accent,
+                                tint = tokens.signalRed,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1213,7 +1213,7 @@ private fun SettingsInlineInputRow(
                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface
                 ),
-                cursorBrush = SolidColor(tokens.accent),
+                cursorBrush = SolidColor(tokens.signalRed),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(testTag)

@@ -24,9 +24,9 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = AeroDeenColors.PureBlack,
     primaryContainer = AeroDeenColors.ElevatedCharcoal,
     onPrimaryContainer = AeroDeenColors.OffWhite,
-    secondary = AeroDeenColors.AccentDark,
-    onSecondary = AeroDeenColors.PureBlack,
-    secondaryContainer = AeroDeenColors.AccentContainerDark,
+    secondary = AeroDeenColors.SignalRed,
+    onSecondary = AeroDeenColors.PureWhite,
+    secondaryContainer = AeroDeenColors.SignalRedSoftDark,
     onSecondaryContainer = AeroDeenColors.OffWhite,
     tertiary = AeroDeenColors.ConcreteGray,
     onTertiary = AeroDeenColors.PureBlack,
@@ -47,9 +47,9 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = AeroDeenColors.OffWhite,
     primaryContainer = AeroDeenColors.LightSurfaceVariant,
     onPrimaryContainer = AeroDeenColors.PureBlack,
-    secondary = AeroDeenColors.AccentLight,
+    secondary = AeroDeenColors.SignalRed,
     onSecondary = AeroDeenColors.PureWhite,
-    secondaryContainer = AeroDeenColors.AccentContainerLight,
+    secondaryContainer = AeroDeenColors.SignalRedSoftLight,
     onSecondaryContainer = AeroDeenColors.PureBlack,
     tertiary = AeroDeenColors.MutedGrayLight,
     onTertiary = AeroDeenColors.PureWhite,
@@ -66,9 +66,6 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val DarkExtendedColors = AeroDeenExtendedColors(
-    accent = AeroDeenColors.AccentDark,
-    onAccent = AeroDeenColors.PureBlack,
-    accentContainer = AeroDeenColors.AccentContainerDark,
     signalRed = AeroDeenColors.SignalRed,
     signalRedContainer = AeroDeenColors.SignalRedSoftDark,
     borderSubtle = AeroDeenColors.SubtleDarkBorder,
@@ -80,9 +77,6 @@ private val DarkExtendedColors = AeroDeenExtendedColors(
 )
 
 private val LightExtendedColors = AeroDeenExtendedColors(
-    accent = AeroDeenColors.AccentLight,
-    onAccent = AeroDeenColors.PureWhite,
-    accentContainer = AeroDeenColors.AccentContainerLight,
     signalRed = AeroDeenColors.SignalRed,
     signalRedContainer = AeroDeenColors.SignalRedSoftLight,
     borderSubtle = AeroDeenColors.SubtleLightBorder,
@@ -93,7 +87,7 @@ private val LightExtendedColors = AeroDeenExtendedColors(
     isDark = false
 )
 
-val LocalAeroDeenColors = staticCompositionLocalOf { DarkExtendedColors }
+val LocalAeroDeenColors = staticCompositionLocalOf { LightExtendedColors }
 
 val AeroDeenShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
@@ -112,7 +106,7 @@ object AeroDeenThemeTokens {
 
 @Composable
 fun AeroDeenTheme(
-    themeMode: ThemeMode = ThemeMode.DARK,
+    themeMode: ThemeMode = ThemeMode.LIGHT,
     content: @Composable () -> Unit
 ) {
     val isDark = when (themeMode) {

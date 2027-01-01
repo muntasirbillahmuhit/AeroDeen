@@ -69,7 +69,7 @@ fun QuranMiniPlayer(
                     modifier = Modifier
                         .fillMaxWidth(progress)
                         .fillMaxHeight()
-                        .background(tokens.accent)
+                        .background(tokens.signalRed)
                 )
             }
 
@@ -93,7 +93,7 @@ fun QuranMiniPlayer(
                             if (recitationState.isBuffering) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(11.dp),
-                                    color = tokens.accent,
+                                    color = tokens.signalRed,
                                     strokeWidth = 1.5.dp
                                 )
                             } else if (recitationState.isPlaying) {
@@ -101,7 +101,7 @@ fun QuranMiniPlayer(
                                     modifier = Modifier
                                         .size(6.dp)
                                         .clip(CircleShape)
-                                        .background(tokens.accent)
+                                        .background(tokens.signalRed)
                                 )
                             }
                             Text(
@@ -159,7 +159,7 @@ fun QuranMiniPlayer(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(tokens.accent),
+                                .background(tokens.signalRed),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -171,7 +171,7 @@ fun QuranMiniPlayer(
                                         R.string.recitation_action_play
                                     }
                                 ),
-                                tint = tokens.onAccent,
+                                tint = MaterialTheme.colorScheme.onSecondary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -414,19 +414,19 @@ fun QuranFullPlayerOverlay(
                                             Text(
                                                 text = "Ayah $targetSurah:$targetAyah",
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = tokens.accent
+                                                color = tokens.signalRed
                                             )
                                             Icon(
                                                 imageVector = AeroDeenIcons.ChevronDown,
                                                 contentDescription = "Choose Ayah",
-                                                tint = tokens.accent,
+                                                tint = tokens.signalRed,
                                                 modifier = Modifier.size(15.dp)
                                             )
                                         }
                                         Text(
                                             text = if (recitationState.isBuffering) "Loading" else "$targetAyah / $targetTotal",
                                             style = AeroDeenTypography.monoTabular.copy(fontSize = 12.sp),
-                                            color = if (recitationState.isBuffering) tokens.accent else tokens.textMuted
+                                            color = if (recitationState.isBuffering) tokens.signalRed else tokens.textMuted
                                         )
                                     }
 
@@ -496,7 +496,7 @@ fun QuranFullPlayerOverlay(
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(11.dp),
                                             strokeWidth = 1.5.dp,
-                                            color = tokens.accent
+                                            color = tokens.signalRed
                                         )
                                     }
                                 }
@@ -513,7 +513,7 @@ fun QuranFullPlayerOverlay(
                                     Text(
                                         text = "Change",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = tokens.accent
+                                        color = tokens.signalRed
                                     )
                                 }
                             }
@@ -571,8 +571,8 @@ fun QuranFullPlayerOverlay(
                                 .fillMaxWidth()
                                 .testTag("player_seek_bar"),
                             colors = SliderDefaults.colors(
-                                thumbColor = tokens.accent,
-                                activeTrackColor = tokens.accent,
+                                thumbColor = tokens.signalRed,
+                                activeTrackColor = tokens.signalRed,
                                 inactiveTrackColor = tokens.borderSubtle
                             )
                         )
@@ -612,7 +612,7 @@ fun QuranFullPlayerOverlay(
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (recitationState.repeatMode != RecitationRepeatMode.OFF || recitationState.autoPlayNextSurah) {
-                                        tokens.accent
+                                        tokens.signalRed
                                     } else {
                                         tokens.textMuted
                                     }
@@ -648,7 +648,7 @@ fun QuranFullPlayerOverlay(
                                         },
                                         contentDescription = repeatDesc,
                                         tint = if (recitationState.repeatMode != RecitationRepeatMode.OFF) {
-                                            tokens.accent
+                                            tokens.signalRed
                                         } else {
                                             tokens.textMuted
                                         },
@@ -660,7 +660,7 @@ fun QuranFullPlayerOverlay(
                                             modifier = Modifier
                                                 .size(4.dp)
                                                 .clip(CircleShape)
-                                                .background(tokens.accent)
+                                                .background(tokens.signalRed)
                                         )
                                     }
                                 }
@@ -682,7 +682,7 @@ fun QuranFullPlayerOverlay(
                                 modifier = Modifier
                                     .size(64.dp)
                                     .clip(CircleShape)
-                                    .background(tokens.accent)
+                                    .background(tokens.signalRed)
                                     .clickable(role = Role.Button, onClick = onTogglePlayPause)
                                     .testTag("player_play_pause_button"),
                                 contentAlignment = Alignment.Center
@@ -690,14 +690,14 @@ fun QuranFullPlayerOverlay(
                                 if (recitationState.isBuffering) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(24.dp),
-                                        color = tokens.onAccent,
+                                        color = MaterialTheme.colorScheme.onSecondary,
                                         strokeWidth = 2.5.dp
                                     )
                                 } else {
                                     Icon(
                                         imageVector = if (recitationState.isPlaying) AeroDeenIcons.Pause else AeroDeenIcons.Play,
                                         contentDescription = if (recitationState.isPlaying) "Pause" else "Play",
-                                        tint = tokens.onAccent,
+                                        tint = MaterialTheme.colorScheme.onSecondary,
                                         modifier = Modifier.size(30.dp)
                                     )
                                 }
@@ -941,7 +941,7 @@ internal fun TranslationEditionCard(
             Text(
                 text = "${edition.author} · ${edition.languageName}",
                 style = MaterialTheme.typography.labelMedium,
-                color = if (edition.language == "bn") tokens.accent else tokens.textMuted,
+                color = if (edition.language == "bn") tokens.signalRed else tokens.textMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1016,14 +1016,14 @@ fun SurahDownloadIconControl(
                     CircularProgressIndicator(
                         progress = { downloadState?.progressFraction ?: 0f },
                         modifier = Modifier.size(22.dp),
-                        color = tokens.accent,
+                        color = tokens.signalRed,
                         trackColor = tokens.borderSubtle,
                         strokeWidth = 2.dp
                     )
                     Icon(
                         imageVector = AeroDeenIcons.Close,
                         contentDescription = "Cancel download",
-                        tint = tokens.accent,
+                        tint = tokens.signalRed,
                         modifier = Modifier.size(12.dp)
                     )
                 }
@@ -1032,7 +1032,7 @@ fun SurahDownloadIconControl(
                 Icon(
                     imageVector = AeroDeenIcons.DownloadDone,
                     contentDescription = "Offline ready (tap to remove)",
-                    tint = tokens.accent,
+                    tint = tokens.signalRed,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -1075,7 +1075,7 @@ fun SurahDownloadIconControl(
             color = when (status) {
                 SurahDownloadStatus.ERROR -> tokens.signalRed
                 SurahDownloadStatus.NOT_DOWNLOADED -> tokens.textMuted
-                SurahDownloadStatus.DOWNLOADING, SurahDownloadStatus.DOWNLOADED -> tokens.accent
+                SurahDownloadStatus.DOWNLOADING, SurahDownloadStatus.DOWNLOADED -> tokens.signalRed
             }
         )
     }

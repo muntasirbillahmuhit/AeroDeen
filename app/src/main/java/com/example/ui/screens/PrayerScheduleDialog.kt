@@ -131,7 +131,7 @@ internal fun DailyPrayerScheduleDialog(
                     Text(
                         text = relativeLabel,
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (isToday) tokens.accent else tokens.textMuted,
+                        color = if (isToday) tokens.signalRed else tokens.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -179,7 +179,7 @@ internal fun DailyPrayerScheduleDialog(
                     Box(modifier = Modifier.testTag("schedule_source_badge")) {
                         DotMatrixBadge(
                             text = prayerSourceLabel(prayerTimes.source),
-                            accent = prayerTimes.source == PrayerTimeSource.API_LIVE
+                            accentRed = prayerTimes.source == PrayerTimeSource.API_LIVE
                         )
                     }
                     if (prayerTimes.isHighLatitudeAdjusted) {
@@ -196,7 +196,7 @@ internal fun DailyPrayerScheduleDialog(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp,
-                                color = tokens.accent
+                                color = tokens.signalRed
                             )
                         } else {
                             Icon(
@@ -233,7 +233,7 @@ internal fun DailyPrayerScheduleDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (isNext) tokens.accentContainer
+                            if (isNext) tokens.signalRedContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .then(
@@ -257,7 +257,7 @@ internal fun DailyPrayerScheduleDialog(
                                     .size(6.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (isNext) tokens.accent
+                                        if (isNext) tokens.signalRed
                                         else MaterialTheme.colorScheme.onSurface
                                     )
                             )
@@ -265,13 +265,13 @@ internal fun DailyPrayerScheduleDialog(
                         Text(
                             text = name,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (isNext) tokens.accent else MaterialTheme.colorScheme.onSurface
+                            color = if (isNext) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                         )
                         if (isNext) {
                             Text(
                                 text = stringResource(R.string.prayer_next_label),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = tokens.accent
+                                color = tokens.signalRed
                             )
                         } else if (isCurrent) {
                             Text(

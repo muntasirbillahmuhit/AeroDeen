@@ -18,7 +18,7 @@ class PreferencesRepository(context: Context) {
     private fun todayDateKey(): String = LocalDate.now(TimeZone.getDefault().toZoneId()).toString()
 
     fun loadSettings(): UserSettings {
-        val themeMode = readEnum("theme_mode", ThemeMode.DARK)
+        val themeMode = readEnum("theme_mode", ThemeMode.LIGHT)
         val highLatRule = readEnum("high_lat_rule", HighLatitudeRule.SEVENTH_OF_NIGHT)
         val rawQuranScript = readEnum("quran_script", QuranScriptStyle.UTHMANI)
         val quranScript = if (rawQuranScript == QuranScriptStyle.INDOPAK) {

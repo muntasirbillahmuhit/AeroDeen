@@ -140,12 +140,12 @@ fun TranslatorPickerDialog(
                         .defaultMinSize(minHeight = 56.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSelected) tokens.accentContainer
+                            if (isSelected) tokens.signalRedContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .border(
                             1.dp,
-                            if (isSelected) tokens.accent.copy(alpha = 0.6f) else tokens.borderSubtle,
+                            if (isSelected) tokens.signalRed.copy(alpha = 0.6f) else tokens.borderSubtle,
                             RoundedCornerShape(12.dp)
                         )
                         .clickable(
@@ -164,7 +164,7 @@ fun TranslatorPickerDialog(
                         Text(
                             text = edition.author,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -182,7 +182,7 @@ fun TranslatorPickerDialog(
                                 Text(
                                     text = edition.languageName,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isSelected) tokens.accent else tokens.textMuted
+                                    color = if (isSelected) tokens.signalRed else tokens.textMuted
                                 )
                             }
                             Text(
@@ -197,7 +197,7 @@ fun TranslatorPickerDialog(
                         selected = isSelected,
                         onClick = null,
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = tokens.accent,
+                            selectedColor = tokens.signalRed,
                             unselectedColor = tokens.textMuted
                         ),
                         modifier = Modifier.padding(4.dp)
@@ -236,12 +236,12 @@ fun TafsirPickerDialog(
                         .defaultMinSize(minHeight = 52.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSelected) tokens.accentContainer
+                            if (isSelected) tokens.signalRedContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .border(
                             1.dp,
-                            if (isSelected) tokens.accent.copy(alpha = 0.6f) else tokens.borderSubtle,
+                            if (isSelected) tokens.signalRed.copy(alpha = 0.6f) else tokens.borderSubtle,
                             RoundedCornerShape(12.dp)
                         )
                         .clickable { onSelect(source.id) }
@@ -258,18 +258,18 @@ fun TafsirPickerDialog(
                             Text(
                                 text = source.name,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                             )
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(4.dp))
-                                    .background(if (source.language == "bn") tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(if (source.language == "bn") tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant)
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = source.language.uppercase(),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (source.language == "bn") tokens.accent else MaterialTheme.colorScheme.onSurface
+                                    color = if (source.language == "bn") tokens.signalRed else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -283,7 +283,7 @@ fun TafsirPickerDialog(
                         Icon(
                             imageVector = AeroDeenIcons.Check,
                             contentDescription = "Selected",
-                            tint = tokens.accent,
+                            tint = tokens.signalRed,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -320,12 +320,12 @@ fun ReciterPickerDialog(
                         .defaultMinSize(minHeight = 52.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(
-                            if (isSelected) tokens.accentContainer
+                            if (isSelected) tokens.signalRedContainer
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
                         .border(
                             1.dp,
-                            if (isSelected) tokens.accent.copy(alpha = 0.6f) else tokens.borderSubtle,
+                            if (isSelected) tokens.signalRed.copy(alpha = 0.6f) else tokens.borderSubtle,
                             RoundedCornerShape(12.dp)
                         )
                         .clickable { onSelect(reciter.id) }
@@ -338,7 +338,7 @@ fun ReciterPickerDialog(
                         Text(
                             text = reciter.name,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
+                            color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "${reciter.arabicName} · ${reciter.style}",
@@ -350,7 +350,7 @@ fun ReciterPickerDialog(
                         Icon(
                             imageVector = AeroDeenIcons.Check,
                             contentDescription = "Selected",
-                            tint = tokens.accent,
+                            tint = tokens.signalRed,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -402,7 +402,7 @@ fun SurahQuickPickerDialog(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant)
+                        .background(if (isSelected) tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { onSelect(surah.number) }
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -411,7 +411,7 @@ fun SurahQuickPickerDialog(
                     Text(
                         text = "${surah.number.toString().padStart(3, '0')}. ${surah.englishName}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
+                        color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = surah.name,
@@ -450,7 +450,7 @@ fun AyahQuickPickerDialog(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) tokens.accentContainer else MaterialTheme.colorScheme.surfaceVariant)
+                        .background(if (isSelected) tokens.signalRedContainer else MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { onSelect(ayah.numberInSurah) }
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                         .testTag("jump_ayah_option_${ayah.numberInSurah}"),
@@ -460,7 +460,7 @@ fun AyahQuickPickerDialog(
                     Text(
                         text = "Ayah ${ayah.numberInSurah}",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (isSelected) tokens.accent else MaterialTheme.colorScheme.onSurface
+                        color = if (isSelected) tokens.signalRed else MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = ayah.text,
